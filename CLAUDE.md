@@ -27,6 +27,12 @@ GitHub Pages (dist/) ──GET ?action=content / ?action=lookup, POST RSVP──
 - **Routing:** `HashRouter` (`/#/schedule`), because Pages has no server-side routing. The base path is `/jasonandcrystal2027wedding/` (`vite.config.js`, overridable with `VITE_BASE`). Build image paths with `asset()` from `src/api.js`, never with a leading `/`.
 - **Pages** (`src/pages/`): Welcome, Story, Schedule, WeddingParty, WhereToStay, Faq, Registry, Travel, Moments, Rsvp. Nav items are defined in `src/components/Layout.jsx`, and an item hides itself when its tab is empty.
 - **Sheet cell formatting** goes through `src/components/RichText.jsx`: a blank line starts a paragraph, a newline becomes `<br>`, `---` draws a divider, plus `**bold**` and `[text](url)`. Don't render raw HTML from the Sheet.
+- **Scroll fade-in (every page):** text fades up the first time it scrolls into view, and then stays shown; scrolling back up doesn't replay it. `src/components/useScrollReveal.js` does this, called once from `Layout.jsx` on the page wrapper, so no page needs its own code.
+  - The `REVEAL` selector list in `Layout.jsx` picks what fades: titles, RichText paragraphs, and whole units (`.card`, `.qa`, `.event`, `.person`, `.rsvp-form`). A match nested inside another match is skipped, so a card fades as one piece. To make new page content fade, give it a class and add that class to `REVEAL`.
+  - Photos (banner, carousel, gallery) are left out on purpose.
+  - The `.reveal` / `.revealed` styles are in `theme.css`. Text is hidden before the first paint, then revealed once its top passes 92% of the window height, with a small stagger when several items show at once. Anything above that line is revealed too, so a jump (End key, restored scroll) never leaves text hidden.
+  - It re-runs on route change and when content refreshes. Elements that render later (such as the RSVP steps after the lookup) just appear, without a fade.
+  - It is off under `prefers-reduced-motion`. `npm run screenshots` sets reduced motion for that reason, so full-page shots show all the text.
 - **Welcome carousel:** `src/components/HeroCarousel.jsx` is a continuous CSS marquee that never pauses, by user request. It renders the photo list twice and animates `translateX(-50%)`. The tiles are 16:9 landscape (`--ratio`), with 1.5 across on desktop and 1.1 on phones (`--cols`), cropped at `object-position: center 35%` by default. A `hero_photos` entry can end in `@NN%` to set its own vertical crop point; `parsePhoto()` handles it. Most photos are portrait, so check every crop after any size change. It stands still under `prefers-reduced-motion`. `SECONDS_PER_PHOTO` sets the speed. Photos come from `settings.hero_photos`, separated by `|`.
 
 ## Design (copied from the Joy site)
@@ -54,7 +60,8 @@ npm run build          # → dist/
 npm run preview        # serves dist/ on :4173 (needed by screenshots and test-carousel)
 npm test               # Apps Script unit tests (mock sheet) + browser RSVP e2e (mock backend, builds into dist-e2e/)
 node scripts/test-carousel.mjs [url]   # marquee checks; defaults to the local preview, or pass the live URL
-npm run screenshots    # every page at 1440px and 390px → scripts/out/site/
+npm run screenshots    # every page at 1440px and 390px → scripts/out/site/ (reduced motion, so no fade-in)
+node scripts/check-reveal.mjs [url] [page ...]   # scroll fade-in checks on every page; needs preview
 npm run scrape         # re-render the old Joy site → scripts/out/ (text, theme values, screenshots)
 ```
 

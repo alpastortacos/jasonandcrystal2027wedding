@@ -7,7 +7,8 @@ const pages = ['', 'story', 'schedule', 'wedding-party', 'where-to-stay', 'faq',
 const b = await chromium.launch();
 const errors = [];
 for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'mobile']]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h } });
+  // Reduced motion turns off the scroll fade-in, so full-page shots show all the text.
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
   await ctx.addInitScript(() => sessionStorage.setItem('popup-seen', '1'));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(e.message));

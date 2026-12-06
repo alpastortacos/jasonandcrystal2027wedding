@@ -1,8 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useContent } from '../ContentContext.jsx';
 import { asset } from '../api.js';
 import CoupleMessage from './CoupleMessage.jsx';
+import useScrollReveal from './useScrollReveal.js';
+
+// Text that fades in the first time it scrolls into view, on every page.
+// Photos (banner, carousel, gallery) are left out. See useScrollReveal.js.
+const REVEAL = [
+  '.page-title', '.section-title', '.rich > *', '.center > p', '.center > .btn',
+  '.welcome > :not(.rich)', '.story-block > :not(.rich)', '.travel-block > :not(.rich)',
+  '.qa', '.card', '.event', '.person', '.rsvp-form',
+].join(', ');
 
 // Nav items in Joy's order. `has` hides an item when its Sheet tab is empty.
 const NAV = [
@@ -23,6 +32,8 @@ export default function Layout() {
   const { settings, pages } = content;
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const pageRef = useRef(null);
+  useScrollReveal(pageRef, REVEAL, [pathname, content]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -60,7 +71,7 @@ export default function Layout() {
 
       <main className="site-main">
         {content.ready ? (
-          <div className="fade-in" key={pathname}><Outlet /></div>
+          <div className="fade-in" key={pathname} ref={pageRef}><Outlet /></div>
         ) : content.error ? (
           <p className="center muted pad">Sorry, the site couldn't load. Please refresh the page.</p>
         ) : (

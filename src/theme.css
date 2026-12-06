@@ -218,6 +218,9 @@ hr.divider {
 .bullets li { margin-bottom: 6px; }
 
 /* ---------- Q&A, travel ---------- */
+/* Fade text in on first scroll, every page (src/components/useScrollReveal.js) */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s ease, transform 0.9s ease; }
+.reveal.revealed { opacity: 1; transform: none; }
 .qa-list { max-width: 640px; margin: 32px auto 0; }
 .qa { margin-bottom: 34px; }
 .qa h3 { font: 600 17px/1.4 var(--font-body); margin-bottom: 10px; }
