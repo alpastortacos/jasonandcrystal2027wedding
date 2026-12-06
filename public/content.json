@@ -1,0 +1,96 @@
+{
+  "settings": {
+    "couple_names": "Crystal & Jason",
+    "wedding_datetime": "2027-07-17T14:30:00-04:00",
+    "date_display": "Saturday, July 17, 2027",
+    "location_display": "Brooklyn, NY, USA",
+    "hero_photos": "photos/hero-1.jpg|photos/hero-2.jpg|photos/hero-3.jpg|photos/hero-4.jpg",
+    "popup_title": "Message from the Couple",
+    "popup_message": "We are so excited to have you! Please RSVP by June 1, 2027.\n\nWe also have a room block with discounted rates at the avid hotel Brooklyn - Dyker Heights. There is a booking link on our [Where to Stay](#/where-to-stay) page if you would like to take advantage of these rates!",
+    "rsvp_deadline": "June 1, 2027",
+    "rsvp_intro": "Please RSVP by June 1, 2027. Enter your full name as it appears on your invitation.",
+    "meal_options": "",
+    "moments_upload_url": "",
+    "pattern_url": ""
+  },
+  "pages": [
+    { "page": "welcome", "title": "Welcome", "banner": "", "intro": "---\n\nWelcome to our wedding website!\n\nWe are so excited to celebrate this special day with our family and friends.\n\nHere, you’ll find details about our events, RSVP, and everything you need to know to join us on July 17, 2027.\n\nThank you for being part of our journey!\n\n---\n\n歡迎來到我們的婚禮網站！\n\n我們非常期待與家人和朋友一同慶祝這個特別的日子。\n\n在這裡，您可以找到活動資訊、RSVP 回覆，以及參加我們 2027 年 7 月 17 日婚禮所需的所有細節。\n\n感謝您成為我們生命旅程的一部分！\n\n---\n\nChào mừng đến với trang web cưới của chúng tôi!\n\nChúng tôi vô cùng háo hức được cùng gia đình và bạn bè kỷ niệm ngày đặc biệt này.\n\nTại đây, quý vị có thể xem thông tin về các sự kiện, RSVP, và tất cả những gì cần biết để tham dự ngày 17 tháng 7 năm 2027 của chúng tôi.\n\nCảm ơn quý vị đã là một phần trong hành trình của chúng tôi!" },
+    { "page": "story", "title": "Our Story", "banner": "photos/story.jpg", "intro": "" },
+    { "page": "schedule", "title": "Schedule", "banner": "photos/hero-1.jpg", "intro": "" },
+    { "page": "wedding-party", "title": "Wedding Party", "banner": "photos/party.jpg", "intro": "" },
+    { "page": "where-to-stay", "title": "Where to Stay", "banner": "photos/hero-4.jpg", "intro": "We have reserved a block of rooms at avid hotel Brooklyn - Dyker Heights by IHG for your convenience!\n\nTo give everyone flexibility, you can choose to check in on Friday, July 16, 2027 (if you’d like to arrive early) or Saturday, July 17, 2027 (the day of the wedding), with check-out on Sunday, July 18, 2027.\n\nTo receive our discounted group rate, please book your room by May 16, 2027.\n\n**How to Book:**\nClick the \"Book Room Block\" button below to reserve directly through our custom link. Simply adjust your check-in date on the booking page to reflect whether you are staying one or two nights.\n\n**Booking by Phone:**\nIf you prefer to call, dial (718) 255-8898, ext. 0 and mention the Crystal & Jason - July 2027 Wedding Room Block or use group code CJW.\n\n**Hotel Times:**\nStandard check-in is at 3:00 PM, and check-out is at 11:00 AM.\n\nPlease reach out to us if the block appears full for your preferred dates or if you have any trouble booking - we’re happy to help!" },
+    { "page": "faq", "title": "Q&A", "banner": "photos/hero-2.jpg", "intro": "If you have questions, check out our Q & A section first!" },
+    { "page": "registry", "title": "Registry", "banner": "", "intro": "Your presence is enough of a present to us! But for those of you who are stubborn, we've put together a wish-list to help you out." },
+    { "page": "travel", "title": "Travel", "banner": "photos/travel.jpg", "intro": "" },
+    { "page": "moments", "title": "Moments", "banner": "", "intro": "A few of our favorite moments. Share yours with us too!" },
+    { "page": "rsvp", "title": "RSVP", "banner": "", "intro": "" }
+  ],
+  "story": [
+    { "order": "1", "heading": "", "photo": "", "body": "We met at a New Year’s music festival in Philadelphia called Hijinx. Our groups of friends had just met, and we thought it would be a quick “hi and bye.” But suddenly, Jason found himself left alone with his group nowhere in sight… and that’s when he and Crystal hit it off talking.\n\nCrystal even whispered to her friend that she thought Jason was cute… and then Jason came over, tapped her on the shoulder, and asked her to dance. The rest, as they say, is history!\n\nSince that night, we’ve shared countless adventures together — from music festivals to traveling the world. We’ve also bonded over cooking together, trying new restaurants, exploring different cuisines, and rating our finds on Beli.\n\nWe can’t wait to celebrate our next big adventure with all of you: our wedding day!" },
+    { "order": "2", "heading": "", "photo": "", "body": "我們在費城的 Hijinx 新年音樂節相遇。我們的朋友群剛認識，我們原本以為只是簡單打個招呼而已。\n\n但突然之間，Jason 被留在三個女生中間……就是那時他和 Crystal 聊得非常投緣。\n\nCrystal 還悄悄對朋友說她覺得 Jason 很可愛……然後 Jason 走過來，輕拍她的肩膀，邀請她跳舞。後來的故事，大家都知道啦！\n\n從那一晚起，我們一起經歷了無數冒險——從音樂派對和 EDM 音樂節，到環遊世界。我們也一起享受烹飪的樂趣，嘗試新餐廳、探索不同美食，並在 Beli 上給我們的發現評分。\n\n我們迫不及待想和大家一起慶祝我們的下一個大冒險：婚禮" },
+    { "order": "3", "heading": "", "photo": "", "body": "Chúng tôi gặp nhau tại lễ hội âm nhạc năm mới Hijinx ở Philadelphia. Nhóm bạn của chúng tôi vừa mới quen nhau, và chúng tôi tưởng chỉ là một “chào hỏi nhanh”.\n\nNhưng đột nhiên, Jason bị bỏ lại một mình với ba cô gái… và đó là lúc Jason và Crystal bắt chuyện rất hợp nhau.\n\nCrystal còn thì thầm với bạn rằng cô ấy thấy Jason rất dễ thương… rồi Jason đến, vỗ vai Crystal và mời cô nhảy. Phần còn lại, như người ta vẫn nói, là lịch sử!\n\nKể từ đêm đó, chúng tôi đã cùng nhau trải qua vô số cuộc phiêu lưu — từ các buổi rave và lễ hội EDM đến việc đi khắp thế giới. Chúng tôi cũng gắn kết qua việc nấu ăn cùng nhau, thử các nhà hàng mới, khám phá ẩm thực khác nhau và đánh giá những trải nghiệm đó trên Beli.\n\nChúng tôi rất háo hức được cùng tất cả các bạn ăn mừng cuộc phiêu lưu tiếp theo của mình: ngày cưới!" }
+  ],
+  "storyQA": [
+    { "order": "1", "question": "How did you two meet?", "answer": "See Our Story!" },
+    { "order": "2", "question": "Who made the first move? How?", "answer": "He made the first move when he texted me on New Year's Day. A few hours later we had plans for dinner that week." },
+    { "order": "3", "question": "Who takes out the trash?", "answer": "Whoever's closest to the trash :)" },
+    { "order": "4", "question": "What’s your most memorable date?", "answer": "One of our first dates was biking and then kayaking through the sea caves in San Diego. Our guide joked that a few hours in a tandem kayak will test any relationship—and he was right! But we made it, and that adventure is still one of our favorite memories." },
+    { "order": "5", "question": "What’s your favorite activity to do together?", "answer": "We love paddleboarding and biking in the park!" },
+    { "order": "6", "question": "Where are you headed for your honeymoon?", "answer": "Anywhere with gorgeous beaches! Maybe the Maldives—before it’s totally underwater?" },
+    { "order": "7", "question": "What’s the best meal you’ve had together?", "answer": "We splurged on a five-course dinner in Paris. It was absolutely magical." },
+    { "order": "8", "question": "What’s the most memorable trip you’ve taken together?", "answer": "Last April, we got to see the Northern Lights in Norway. It was unforgettable!" }
+  ],
+  "schedule": [
+    { "order": "1", "event_id": "ceremony", "visibility": "public", "date": "Saturday, July 17, 2027", "start": "2:30 PM", "end": "3:00 PM", "title": "Wedding Ceremony", "venue": "Park Asia, 8th Avenue, Brooklyn, NY, USA", "map_url": "", "attire": "Formal / Black Tie Optional", "calendar_start": "2027-07-17T14:30", "calendar_end": "2027-07-17T15:00", "notes": "Please join us as we exchange vows and begin our next chapter together.\nPlease arrive 15 minutes early.\n\n誠邀您出席我們的婚禮儀式，共同見證我們許下誓言，開啟人生新篇章。\n請提前 15 分鐘抵達。\n\nTrân trọng kính mời quý vị tham dự lễ cưới của chúng tôi, cùng chứng kiến khoảnh khắc chúng tôi trao lời thề và bắt đầu chặng đường mới.\nVui lòng đến sớm 15 phút." },
+    { "order": "2", "event_id": "reception", "visibility": "public", "date": "Saturday, July 17, 2027", "start": "5:00 PM", "end": "", "title": "Wedding Banquet and Reception", "venue": "Park Asia, 8th Avenue, Brooklyn, NY, USA", "map_url": "", "attire": "Formal / Black Tie Optional", "calendar_start": "2027-07-17T17:00", "calendar_end": "2027-07-17T23:00", "notes": "We're getting married!\nCelebrate with us over dinner, drinks, and dancing as we continue the festivities into the evening.\n\n我們要結婚啦！\n歡迎您與我們共進晚宴，舉杯暢飲，共度一個充滿歡笑與慶祝的美好夜晚。\n\nChúng tôi sắp kết hôn!\nKính mời quý vị cùng chung vui với bữa tối, nâng ly và khiêu vũ trong một buổi tối tràn ngập niềm vui và lễ kỷ niệm." }
+  ],
+  "weddingParty": [
+    { "order": "1", "name": "Alicia Lai", "role": "Bridesmaid", "photo": "" },
+    { "order": "2", "name": "Jocelin Lai", "role": "Bridesmaid", "photo": "" },
+    { "order": "3", "name": "Emma Gara", "role": "Bridesmaid", "photo": "" },
+    { "order": "4", "name": "Grace Cooney", "role": "Bridesmaid", "photo": "" },
+    { "order": "5", "name": "Malachi Emmanuel", "role": "Bridesman", "photo": "" },
+    { "order": "6", "name": "Kelly Choi", "role": "Bridesmaid / Officiant", "photo": "" },
+    { "order": "7", "name": "Jeffrey Chern", "role": "Best Man", "photo": "" },
+    { "order": "8", "name": "Oscar Banh", "role": "Groomsman", "photo": "" },
+    { "order": "9", "name": "Chandler Kuo", "role": "Groomsman", "photo": "" },
+    { "order": "10", "name": "David Zhang", "role": "Groomsman", "photo": "" },
+    { "order": "11", "name": "Andrew Chang", "role": "Groomsman", "photo": "" }
+  ],
+  "accommodations": [
+    { "order": "1", "name": "avid hotel Brooklyn - Dyker Heights by IHG", "label": "We're Staying Here", "distance": "1.1 mi from venue", "rate": "$269/night", "book_before": "May 16, 2027", "book_url": "https://withjoy.com/crystal-and-jason-july-17-2027/accommodations", "phone": "(718) 255-8898, ext. 0", "code": "CJW", "description": "A newer, modern hotel in nearby Dyker Heights known for spotless, carpet-free rooms and a free hot breakfast. It is a quick rideshare from the venue, sits near the 86th Street R subway line, and offers paid underground garage parking for standard-sized vehicles." }
+  ],
+  "neighborhoods": [
+    { "order": "1", "name": "Bensonhurst, Brooklyn", "tag": "🏡 Best for families", "distance": "", "highlights": "Shortest commute to Park Asia (walking or very short taxi/bus)|Good selection of apartment and townhouse rentals for groups|Plenty of local restaurants and corner groceries for quick meals and supplies", "url": "https://www.vrbo.com/search?adults=2&destination=Bensonhurst%2C%20Brooklyn%2C%20NY&startDate=2027-07-16&endDate=2027-07-18" },
+    { "order": "2", "name": "Dyker Heights, Brooklyn", "tag": "🏡 Best for families", "distance": "0.7 mi from venue · 15 min walk", "highlights": "Quiet, residential feel with larger multi-bedroom houses|Short car or rideshare to Park Asia (typically under 10 minutes)|Good balance between calm evenings and easy access to restaurants along 86th/11th avenues", "url": "https://www.vrbo.com/search?adults=2&destination=Dyker%20Heights%2C%20Brooklyn%2C%20NY&startDate=2027-07-16&endDate=2027-07-18" },
+    { "order": "3", "name": "Bay Ridge, Brooklyn", "tag": "💑 Best for couples", "distance": "2.2 mi from venue · 9 min drive", "highlights": "Scenic waterfront parks and Shore Road promenade|Larger selection of restaurants, bakeries and cafes on Third Avenue|Good driving connections to highways and straightforward taxi routes to the venue", "url": "https://www.vrbo.com/search?adults=2&destination=Bay%20Ridge%2C%20Brooklyn%2C%20NY&startDate=2027-07-16&endDate=2027-07-18" },
+    { "order": "4", "name": "Brighton Beach, Brooklyn", "tag": "🏡 Best for families", "distance": "9.2 mi from venue · 21 min drive", "highlights": "Direct beach and boardwalk access for summer activities|Distinct seaside character and many multi-bedroom rental apartments|Good subway connections toward Manhattan and other southern Brooklyn destinations", "url": "https://www.vrbo.com/search?adults=2&destination=Brighton%20Beach%20%2F%20Coney%20Island%2C%20Brooklyn%2C%20NY&startDate=2027-07-16&endDate=2027-07-18" }
+  ],
+  "travel": [
+    { "order": "1", "heading": "Getting In", "body": "New York City is easy to reach by plane, train, or bus:\n\n**By Air:** NYC has three major airports – JFK, LaGuardia, and Newark. Taxis, rideshares, and public transit are available from all airports.\n\n**By Train:** Amtrak, NJ Transit, and Long Island Rail Road connect NYC with nearby cities. Penn Station and Grand Central Terminal are the main hubs.\n\n**By Bus:** Greyhound, Megabus, and other carriers serve NYC from nearby states." },
+    { "order": "2", "heading": "Venue & Transportation", "body": "To make your wedding experience smooth and stress-free, here's everything you need to know about getting to your venue.\n\n**Shuttle:** We will provide shuttle service from select hotels to the venue. We highly recommend using it since street parking is very limited in NYC.\n\n**Driving:** If you plan to drive, note that street parking is scarce and metered. Directions and tips will be shared closer to the wedding.\n\n**Public Transit:** The venue is accessible via subway and bus; check MTA schedules for routes." },
+    { "order": "3", "heading": "Complimentary Shuttle", "body": "**Jul 17 · 4:30 PM – 7:00 PM**\nShuttles to the wedding will leave every 30 minutes. They’ll depart right on time—so don’t be late!\n\n**Jul 17 · 11:00 PM – 2:00 AM**\nEnjoy the reception and after-party, then kick back on our free shuttles—they’ll take you back. Shuttles run every 30 minutes." },
+    { "order": "4", "heading": "High Season in New York City", "body": "New York City is a vibrant and exciting destination, especially in the summer when it’s peak travel season. Book your travel and accommodations as early as possible to secure the best rates and availability.\n\n紐約市是一個充滿活力與精彩的城市，尤其是在夏季，這段時間是旅遊旺季。請盡早預訂您的交通和住宿，以確保獲得最優惠的價格和房間。\n\nThành phố New York là một điểm đến sôi động và thú vị, đặc biệt vào mùa hè, khi đây là mùa du lịch cao điểm. Hãy đặt vé và chỗ ở càng sớm càng tốt để đảm bảo giá tốt nhất và có phòng." }
+  ],
+  "faq": [
+    { "order": "1", "question": "What’s the RSVP deadline?", "answer": "Please RSVP by June 1, 2027 so we can get an accurate headcount and plan for seating, catering, and other details. Your timely response is greatly appreciated! :)" },
+    { "order": "2", "question": "RSVP 截止日期是什麼時候？", "answer": "請於 2027 年 6 月 1 日 前回覆 RSVP，以便我們確認人數並安排座位、餐飲及其他細節。非常感謝您的及時回覆！" },
+    { "order": "3", "question": "Hạn chót RSVP là khi nào?", "answer": "Vui lòng phản hồi RSVP trước ngày 1 tháng 6, 2027 để chúng tôi có thể xác nhận số lượng khách và sắp xếp chỗ ngồi, thực phẩm và các chi tiết khác. Chúng tôi rất trân trọng phản hồi kịp thời của quý vị!" },
+    { "order": "4", "question": "Can I bring a date?", "answer": "Check your invitation to see if you have a +1!" },
+    { "order": "5", "question": "Are kids welcome? 小朋友可以參加嗎？Trẻ em có được tham dự không?", "answer": "Yes! We’re excited to celebrate with guests of all ages and can’t wait to see the little ones joining the fun.\n\n當然可以！我們很高興與所有年齡的賓客一同慶祝，也期待看到小朋友們加入歡樂的慶典。\n\nCó chứ! Chúng tôi rất vui được ăn mừng cùng tất cả các độ tuổi và mong đợi được gặp các bé tham gia cùng chúng tôi." },
+    { "order": "6", "question": "Where can I park? 我可以在哪裡停車？Tôi có thể đậu xe ở đâu?", "answer": "There is limited street parking around the venue, and after all, this is New York City! We highly recommend planning to take the shuttle provided for guests. Directions and shuttle details will be shared closer to the wedding date.\n\n場地周圍的街邊停車位有限，畢竟這是紐約市！我們強烈建議賓客搭乘提供的接駁車。詳細路線與接駁資訊將在婚禮日期臨近時提供。\n\nVùng xung quanh địa điểm có chỗ đậu xe trên đường rất hạn chế, vì đây là thành phố New York! Chúng tôi khuyến nghị quý vị sử dụng dịch vụ xe đưa đón được cung cấp. Hướng dẫn chi tiết và thông tin xe đưa đón sẽ được gửi trước ngày cưới." },
+    { "order": "7", "question": "What should I wear? 我應該穿什麼？Tôi nên mặc gì?", "answer": "Formal attire / black tie optional. We encourage guests to dress elegantly and celebrate in style!\n\n正式服裝／可選黑領帶。鼓勵賓客穿著優雅，盡情慶祝！\n\nTrang phục trang trọng / có thể mặc áo vest hoặc cà vạt đen tùy chọn. Chúng tôi khuyến khích quý vị ăn mặc lịch sự và tận hưởng buổi lễ!" }
+  ],
+  "registry": [
+    { "order": "1", "title": "Our Honeymoon Fund", "image": "", "button_label": "Contribute", "url": "https://withjoy.com/crystal-and-jason-july-17-2027/registry", "description": "Having you celebrate with us is truly more than enough, and we don’t need a thing. But we know some of you are stubborn and won’t let us say that. So, if you really insist, we’ve created a honeymoon fund for our adventures in the Azores and Ibiza. Whether it helps with a memorable meal, a fun experience, or simply a little extra time relaxing together, we’ll be grateful for every contribution. Most of all, we’re just excited to celebrate with you and make memories together.\n\nLove, Crystal & Jason" },
+    { "order": "2", "title": "Home Sweet Home", "image": "", "button_label": "Contribute", "url": "https://withjoy.com/crystal-and-jason-july-17-2027/registry", "description": "As we begin married life together, we’re excited for all that’s ahead, including finding a place to call our own. We’re fortunate to have everything we need, and truly, your presence and love are more than enough. But for those of you who are stubborn and insist on giving us something… We’ve created a housing fund to help us take that next step and build a home together. We’re so grateful for your love and support as we begin this next chapter!\n\nLove, Crystal & Jason" }
+  ],
+  "moments": [
+    { "order": "1", "photo": "photos/hero-3.jpg", "caption": "" },
+    { "order": "2", "photo": "photos/hero-1.jpg", "caption": "" },
+    { "order": "3", "photo": "photos/hero-2.jpg", "caption": "" },
+    { "order": "4", "photo": "photos/story.jpg", "caption": "" },
+    { "order": "5", "photo": "photos/hero-4.jpg", "caption": "" },
+    { "order": "6", "photo": "photos/party.jpg", "caption": "" }
+  ]
+}
