@@ -2,7 +2,7 @@
 // Usage: npm run build && npm run preview   (in another terminal)   then: node scripts/test-carousel.mjs
 import { chromium } from 'playwright';
 
-const URL = 'http://localhost:4173/jasonandcrystal2027wedding/';
+const URL = process.argv[2] || 'http://localhost:4173/jasonandcrystal2027wedding/';
 const b = await chromium.launch();
 const errors = [];
 const tx = (p) => p.$eval('.carousel-track', (t) => t.style.transform);
