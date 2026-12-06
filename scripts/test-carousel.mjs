@@ -23,11 +23,13 @@ async function open(viewport, opts = {}) {
   return p;
 }
 
-for (const [w, h, cols] of [[1440, 900, 3], [390, 844, 2]]) {
+for (const [w, h, cols] of [[1440, 900, 1.5], [390, 844, 1.1]]) {
   const p = await open({ width: w, height: h });
   const tileW = await p.$eval('.carousel-tile', (t) => t.getBoundingClientRect().width);
   check(Math.abs(tileW - w / cols) < 2, `${w}px: ${cols} photos across (tile ${Math.round(tileW)}px)`);
   check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}px: no horizontal page scroll`);
+  const box = await p.$eval('.carousel-tile', (t) => t.getBoundingClientRect());
+  check(box.width > box.height * 1.3, `${w}px: landscape tiles (${Math.round(box.width)}×${Math.round(box.height)})`);
 
   // Moves steadily left, second after second, with no pauses.
   const xs = [];

@@ -55,7 +55,7 @@ Edit the Sheet. Changes appear on the site within 5 minutes, or right away if yo
 
 | Tab | What it controls |
 |---|---|
-| Settings | Names, date and time (`wedding_datetime` drives the countdown), the Welcome-page carousel photos in `hero_photos` (separated by `\|`; add as many as you like), the popup message, RSVP text, `meal_options`, `moments_upload_url` (for example, a shared Google Photos album link), and `pattern_url` (a background image) |
+| Settings | Names, date and time (`wedding_datetime` drives the countdown), the Welcome-page carousel photos in `hero_photos` (separated by `\|`; add as many as you like; end a photo with `@NN%`, e.g. `photos/x.jpg@70%`, to move its crop lower or higher), the popup message, RSVP text, `meal_options`, `moments_upload_url` (for example, a shared Google Photos album link), and `pattern_url` (a background image) |
 | Pages | Each page's title, banner photo, and intro text |
 | Story / StoryQA | The Our Story page |
 | Schedule | Events, with `event_id` and `visibility` |
