@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useContent, usePage } from '../ContentContext.jsx';
-import { asset } from '../api.js';
+import HeroCarousel from '../components/HeroCarousel.jsx';
 import Countdown from '../components/Countdown.jsx';
 import RichText from '../components/RichText.jsx';
 
@@ -11,13 +11,7 @@ export default function Welcome() {
 
   return (
     <>
-      {photos.length > 0 && (
-        <div className={`hero-strip n${Math.min(photos.length, 4)}`}>
-          {photos.slice(0, 4).map((p, i) => (
-            <img key={p + i} src={asset(p)} alt="" loading={i ? 'lazy' : 'eager'} />
-          ))}
-        </div>
-      )}
+      {photos.length > 0 && <HeroCarousel photos={photos} />}
       <section className="welcome center">
         {settings.date_display && <p className="welcome-date">{settings.date_display}</p>}
         {settings.location_display && <p className="welcome-place">{settings.location_display}</p>}
