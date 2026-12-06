@@ -128,29 +128,22 @@ hr.divider {
 
 /* ---------- Welcome ---------- */
 .carousel {
+  --cols: 3; /* photos visible at once */
   position: relative; overflow: hidden; height: min(78vh, 760px);
   width: 100vw; margin-left: calc(50% - 50vw); /* full-bleed past the column, as on Joy */
-  touch-action: pan-y; outline: none;
 }
-.carousel-track {
-  display: flex; height: 100%;
-  transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1); /* duration matches SLIDE_MS */
+.carousel-track { display: flex; height: 100%; }
+.carousel-tile { flex: 0 0 calc(100vw / var(--cols)); height: 100%; padding: 0 2px; }
+.carousel-tile img { width: 100%; height: 100%; object-fit: cover; user-select: none; pointer-events: none; }
+/* The track holds every photo twice; sliding it left by one full set (-50%) loops without a seam. */
+.carousel.scrolling .carousel-track {
+  width: calc(100vw * var(--n) * 2 / var(--cols));
+  animation: marquee var(--duration) linear infinite;
   will-change: transform;
 }
-.carousel-tile { flex: 0 0 calc(100% / var(--cols)); height: 100%; padding: 0 2px; }
-.carousel-tile img { width: 100%; height: 100%; object-fit: cover; user-select: none; }
-.carousel-btn {
-  position: absolute; top: 50%; transform: translateY(-50%);
-  width: 48px; height: 48px; border-radius: 50%; border: 0;
-  background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 30px; line-height: 44px;
-  cursor: pointer; opacity: 0; transition: opacity 0.25s, background 0.2s;
-}
-.carousel-btn.prev { left: 18px; }
-.carousel-btn.next { right: 18px; }
-.carousel:hover .carousel-btn, .carousel:focus-within .carousel-btn { opacity: 1; }
-.carousel-btn:hover { background: rgba(0, 0, 0, 0.6); }
-.carousel-btn:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: none) { .carousel-btn { opacity: 0.85; } }
+.carousel.static .carousel-tile { flex: 1 1 0; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .carousel.scrolling .carousel-track { animation: none; } }
 .welcome { padding-top: 72px !important; }
 .welcome-date { font: 400 32px/1.3 var(--font-body); margin: 0; }
 .welcome-place { font: 400 24px/1.3 var(--font-body); margin: 6px 0 22px; }
@@ -301,10 +294,7 @@ hr.divider {
   .menu-btn { display: flex; }
   .site-main section { padding: 0 22px; }
   .banner { margin: 0; }
-  .carousel { height: 52vh; }
-  .carousel-btn { width: 38px; height: 38px; font-size: 24px; line-height: 34px; }
-  .carousel-btn.prev { left: 10px; }
-  .carousel-btn.next { right: 10px; }
+  .carousel { height: 52vh; --cols: 2; }
   .welcome-date { font-size: 26px; }
   .welcome-place { font-size: 20px; }
   .event { grid-template-columns: 1fr; gap: 4px; padding: 22px 0; border-bottom: 1px solid var(--line); }

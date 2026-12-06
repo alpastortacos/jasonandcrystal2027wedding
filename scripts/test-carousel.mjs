@@ -1,14 +1,13 @@
-// Checks the Welcome-page carousel against the local preview.
-// Usage: npm run build && npm run preview   (in another terminal)   then: node scripts/test-carousel.mjs
+// Checks the Welcome-page photo marquee.
+// Usage: node scripts/test-carousel.mjs [url]   (defaults to the local preview: npm run build && npm run preview)
 import { chromium } from 'playwright';
 
 const URL = process.argv[2] || 'http://localhost:4173/jasonandcrystal2027wedding/';
 const b = await chromium.launch();
 const errors = [];
-const tx = (p) => p.$eval('.carousel-track', (t) => t.style.transform);
-// Current offset in tiles, read from the track's translateX percentage.
-const pos = async (p, cols = 3) => Math.round((-parseFloat((await tx(p)).match(/-?[\d.]+/)[0]) * cols) / 100);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Current horizontal offset of the track in px, read from the live animation.
+const x = (p) => p.$eval('.carousel-track', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
 let ok = true;
 const check = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); ok &&= cond; };
 
@@ -20,47 +19,41 @@ async function open(viewport, opts = {}) {
   p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await p.goto(URL);
   await p.waitForSelector('.carousel-track');
+  await wait(500);
   return p;
 }
 
-// Layout + autoplay at desktop and phone widths.
 for (const [w, h, cols] of [[1440, 900, 3], [390, 844, 2]]) {
   const p = await open({ width: w, height: h });
   const tileW = await p.$eval('.carousel-tile', (t) => t.getBoundingClientRect().width);
-  check(Math.abs(tileW - w / cols) < 2, `${w}px: ${cols} tiles visible (tile ${Math.round(tileW)}px)`);
-  check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}px: no horizontal scroll`);
-  const t0 = await tx(p);
-  await wait(5200);
-  const t1 = await tx(p);
-  check(t0 !== t1, `${w}px: autoplay moved ${t0} → ${t1}`);
+  check(Math.abs(tileW - w / cols) < 2, `${w}px: ${cols} photos across (tile ${Math.round(tileW)}px)`);
+  check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}px: no horizontal page scroll`);
+
+  // Moves steadily left, second after second, with no pauses.
+  const xs = [];
+  for (let i = 0; i < 4; i++) { xs.push(await x(p)); await wait(1000); }
+  const steps = xs.slice(1).map((v, i) => xs[i] - v);
+  check(steps.every((d) => d > 5), `${w}px: scrolls continuously (px/sec: ${steps.map(Math.round).join(', ')})`);
+
+  // Hovering does not stop it.
+  await p.hover('.carousel');
+  const h0 = await x(p); await wait(1000);
+  check(h0 - (await x(p)) > 5, `${w}px: keeps scrolling while hovered`);
+
+  // Seamless loop: the second set of photos repeats the first, and the animation runs forever.
+  const loop = await p.evaluate(() => {
+    const t = document.querySelector('.carousel-track');
+    const imgs = [...t.querySelectorAll('img')].map((i) => i.getAttribute('src'));
+    const n = imgs.length / 2;
+    return { halfMatches: imgs.slice(0, n).join() === imgs.slice(n).join(), anim: getComputedStyle(t).animationIterationCount };
+  });
+  check(loop.halfMatches && loop.anim === 'infinite', `${w}px: loops forever with duplicated photo set`);
 }
 
-// Manual controls and wrap-around (hovering pauses autoplay).
-const p = await open({ width: 1440, height: 900 });
-await p.hover('.carousel');
-const n = (await p.$$('.carousel-tile')).length - 3; // real photos, excluding the 3 clones
-await p.click('.carousel-btn.prev');
-await wait(1000);
-check((await pos(p)) === n - 1, `prev from first wraps to last photo (tile ${await pos(p)} of ${n})`);
-await p.click('.carousel-btn.next');
-await wait(1000);
-check((await pos(p)) === 0, `next from last wraps back to first (tile ${await pos(p)})`);
-await p.click('.carousel-btn.next');
-await wait(1000);
-check((await pos(p)) === 1, `next advances one tile (tile ${await pos(p)})`);
-await p.focus('.carousel');
-await p.keyboard.press('ArrowLeft');
-await wait(1000);
-check((await pos(p)) === 0, `ArrowLeft key moves back (tile ${await pos(p)})`);
-const before = await tx(p);
-await wait(5500);
-check((await tx(p)) === before, 'autoplay pauses while hovered/focused');
-
-// Reduced motion: no autoplay.
+// Reduced motion: still strip.
 const r = await open({ width: 1440, height: 900 }, { reducedMotion: 'reduce' });
-const rt = await tx(r);
-await wait(5200);
-check((await tx(r)) === rt, 'reduced motion: no autoplay');
+const r0 = await x(r); await wait(1500);
+check(r0 === (await x(r)), 'reduced motion: does not scroll');
 
 await b.close();
 check(errors.length === 0, `no console errors ${errors.length ? JSON.stringify(errors) : ''}`);
