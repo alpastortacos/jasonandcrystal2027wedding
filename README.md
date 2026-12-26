@@ -19,7 +19,7 @@ Vercel: React build + api/ functions ──Google Sheets API──► Google She
 
 **c. Fill the Sheet.** Copy `.env.example` to `.env.local`, then set:
 - `GOOGLE_SHEET_ID` to the id from step a
-- `GOOGLE_SERVICE_ACCOUNT_KEY` to the whole JSON file's contents, on one line, in single quotes
+- `GOOGLE_SERVICE_ACCOUNT_KEY` to the whole JSON file's contents, on one line, in single quotes. The easy way: `node scripts/set-key.mjs "<path to the downloaded .json>"` writes it for you and checks that the site can open the Sheet (`--check` re-runs only the check).
 
 Then run:
 
