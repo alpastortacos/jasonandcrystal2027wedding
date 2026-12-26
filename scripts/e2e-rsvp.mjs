@@ -7,13 +7,14 @@ import { chromium } from 'playwright';
 import { installMockBackend } from './lib/mock-backend.mjs';
 
 const { tabs } = installMockBackend({
-  Schedule: [['order', 'event_id', 'visibility', 'title', 'date', 'start'],
-    ['1', 'ceremony', 'public', 'Wedding Ceremony', 'Saturday, July 17, 2027', '2:30 PM'],
-    ['2', 'reception', 'public', 'Wedding Banquet and Reception', 'Saturday, July 17, 2027', '5:00 PM']],
+  Schedule: [['order', 'event_id', 'visibility', 'title', 'date', 'start', 'rsvp_separately'],
+    ['1', 'ceremony', 'public', 'Wedding Ceremony', 'Saturday, July 17, 2027', '2:30 PM', ''],
+    ['2', 'reception', 'public', 'Wedding Banquet and Reception', 'Saturday, July 17, 2027', '5:00 PM', ''],
+    ['3', 'after_party', 'public', 'After Party', 'Saturday, July 17, 2027', '', 'yes']],
   Settings: [['key', 'value'], ['couple_names', 'Crystal & Jason']],
-  RSVP: [['party_id', 'full_name', 'ceremony_invited', 'ceremony_response', 'reception_invited', 'reception_response', 'meal', 'dietary', 'email', 'message', 'updated_at', 'party_name', 'rsvp_as'],
-    ['1', 'Jane Doe', 'TRUE', '', 'TRUE', '', '', '', '', '', '', 'The Doe Family', 'family'],
-    ['1', 'John Doe', 'TRUE', '', 'FALSE', '', '', '', '', '', '', 'The Doe Family', 'family'],
+  RSVP: [['party_id', 'full_name', 'ceremony_invited', 'ceremony_response', 'reception_invited', 'reception_response', 'meal', 'dietary', 'email', 'message', 'updated_at', 'party_name', 'rsvp_as', 'after_party_invited', 'after_party_response'],
+    ['1', 'Jane Doe', 'TRUE', '', 'TRUE', '', '', '', '', '', '', 'The Doe Family', 'family', 'TRUE', ''],
+    ['1', 'John Doe', 'TRUE', '', 'FALSE', '', '', '', '', '', '', 'The Doe Family', 'family', 'FALSE', ''],
     ['2', 'Ann Park', 'TRUE', '', 'TRUE', '', '', '', '', '', '', '', 'individual'],
     ['2', 'Bo Kim', 'TRUE', '', 'TRUE', '', '', '', '', '', '', '', 'individual']],
 }, { now: 'now' });
@@ -53,11 +54,17 @@ try {
   await p.click('button:has-text("Submit RSVP")');
   console.log('incomplete submit →', await p.textContent('.error'));
 
-  // One choice per guest covers all of that guest's events.
+  // One choice per guest covers their regular events; an rsvp_separately event (after party) gets its own.
+  const groups = await p.$$eval('fieldset.guest', (fs) => fs.map((f) => [...f.querySelectorAll('.rsvp-event')].map((g) => [...g.querySelectorAll('.rsvp-event-title')].map((e) => e.textContent).join('+'))));
+  console.log('answer groups →', JSON.stringify(groups));
+  if (JSON.stringify(groups) !== JSON.stringify([['Wedding Ceremony+Wedding Banquet and Reception', 'After Party'], ['Wedding Ceremony']])) throw new Error('after party should be its own answer');
+  const soon = await p.textContent('fieldset.guest .rsvp-event:nth-of-type(2) .muted');
+  if (soon !== 'Details coming soon') throw new Error('after party should say details coming soon, got ' + soon);
   const radios = await p.$$('.choice label');
-  if (radios.length !== 4) throw new Error('expected one accept/decline pair per guest, got ' + radios.length + ' buttons');
+  if (radios.length !== 6) throw new Error('expected 3 accept/decline pairs, got ' + radios.length + ' buttons');
   await radios[0].click(); // Jane: accepts (ceremony + reception)
-  await radios[3].click(); // John: declines (ceremony)
+  await radios[3].click(); // Jane: declines the after party
+  await radios[5].click(); // John: declines (ceremony)
   await p.fill('input[type=email]', 'jane@example.com');
   await p.screenshot({ path: 'scripts/out/site/rsvp-form.png', fullPage: true });
   await p.setViewportSize({ width: 390, height: 844 });
@@ -66,7 +73,8 @@ try {
   await p.click('button:has-text("Submit RSVP")');
   await p.waitForSelector('text=Thank you!');
   console.log('sheet rows →', tabs.RSVP.slice(1).map((r) => r.join(' | ')));
-  if (tabs.RSVP[1][3] !== 'Accepted' || tabs.RSVP[1][5] !== 'Accepted' || tabs.RSVP[2][3] !== 'Declined' || tabs.RSVP[2][5] !== '') throw new Error('Sheet not updated correctly');
+  if (tabs.RSVP[1][3] !== 'Accepted' || tabs.RSVP[1][5] !== 'Accepted' || tabs.RSVP[2][3] !== 'Declined' || tabs.RSVP[2][5] !== ''
+    || tabs.RSVP[1][14] !== 'Declined' || tabs.RSVP[2][14] !== '') throw new Error('Sheet not updated correctly');
 
   // Coming back shows the saved answer per guest.
   await p.reload();
@@ -75,7 +83,7 @@ try {
   await p.waitForSelector('fieldset.guest');
   const on = await p.$$eval('.choice label.on', (ls) => ls.map((l) => l.textContent.trim()));
   console.log('saved answers shown →', on);
-  if (on.join() !== 'Joyfully accepts,Regretfully declines') throw new Error('saved answers not prefilled');
+  if (on.join() !== 'Joyfully accepts,Regretfully declines,Regretfully declines') throw new Error('saved answers not prefilled');
   console.log('RSVP end-to-end test passed ✔');
 } catch (err) {
   failed = true;

@@ -172,6 +172,7 @@ export function lookup(tabs, q) {
             event_id: id, title: ev.title, date: ev.date, start: ev.start, end: ev.end,
             venue: ev.venue, notes: ev.notes, attire: ev.attire, visibility: ev.visibility,
             calendar_start: ev.calendar_start, calendar_end: ev.calendar_end,
+            separate: truthy(ev.rsvp_separately),
             response: o[id + '_response'] || '',
           };
         }),

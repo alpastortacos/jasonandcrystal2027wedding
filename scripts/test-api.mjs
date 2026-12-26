@@ -57,6 +57,7 @@ assert.deepEqual(r.members.map((m) => [m.name, m.events.map((e) => e.event_id)])
 r = await get('le van nguyen');
 assert.deepEqual(r.members[0].events.map((e) => e.event_id), ['ceremony', 'reception', 'rehearsal']);
 assert.equal(r.members[0].events[2].title, 'Rehearsal Dinner'); // invite-only details revealed after lookup
+assert.equal(r.members[0].events[2].separate, false); // no rsvp_separately column → answered with the rest
 assert.equal((await get('Nobody Here')).found, false);
 assert.match((await get('Sam Lee')).error, /More than one/);
 assert.equal((await get('Jane Q Doe')).found, true); // middle name tolerated

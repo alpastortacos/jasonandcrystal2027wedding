@@ -7,11 +7,24 @@ import RichText from '../components/RichText.jsx';
 
 const fromSheet = (v) => (v === 'Accepted' ? 'yes' : v === 'Declined' ? 'no' : '');
 
-// One answer per guest covers every event they're invited to. A saved answer is shown only if it's the same for all of them.
+// A guest answers once for all their regular events, and separately for each event marked rsvp_separately
+// in the Schedule (such as the after party). Each group is {key, events}; the regular group's key is 'main'.
+const groupsOf = (events) => {
+  const main = events.filter((ev) => !ev.separate);
+  return [
+    ...(main.length ? [{ key: 'main', events: main }] : []),
+    ...events.filter((ev) => ev.separate).map((ev) => ({ key: ev.event_id, events: [ev] })),
+  ];
+};
+
+// A saved answer is shown only if it's the same for every event in the group.
 const savedAnswer = (events) => {
   const all = [...new Set(events.map((ev) => fromSheet(ev.response)))];
   return all.length === 1 ? all[0] : '';
 };
+
+// Events without a time yet say so instead of showing just the date.
+const when = (ev) => (ev.start ? [ev.date, ev.start].filter(Boolean).join(' · ') : 'Details coming soon');
 
 export default function Rsvp() {
   const { settings, rsvpEnabled } = useContent();
@@ -41,7 +54,7 @@ export default function Rsvp() {
         a[m.name] = {
           meal: m.meal,
           dietary: m.dietary,
-          attending: savedAnswer(m.events),
+          attending: Object.fromEntries(groupsOf(m.events).map((g) => [g.key, savedAnswer(g.events)])),
         };
       });
       setAnswers(a);
@@ -58,9 +71,9 @@ export default function Rsvp() {
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
-    const missing = party.members.some((m) => m.events.length > 0 && !answers[m.name].attending);
+    const missing = party.members.some((m) => groupsOf(m.events).some((g) => !answers[m.name].attending[g.key]));
     if (missing) {
-      setError('Please choose accept or decline for each guest.');
+      setError('Please choose accept or decline for each guest and event.');
       return;
     }
     setBusy(true);
@@ -71,7 +84,8 @@ export default function Rsvp() {
         message,
         members: party.members.map((m) => {
           const { attending, meal, dietary } = answers[m.name];
-          return { name: m.name, meal, dietary, responses: Object.fromEntries(m.events.map((ev) => [ev.event_id, attending])) };
+          const responses = Object.fromEntries(groupsOf(m.events).flatMap((g) => g.events.map((ev) => [ev.event_id, attending[g.key]])));
+          return { name: m.name, meal, dietary, responses };
         }),
       });
       if (!res.ok) throw new Error(res.error || 'Something went wrong. Please try again.');
@@ -97,7 +111,8 @@ export default function Rsvp() {
   const partyEvents = party
     ? [...new Map(party.members.flatMap((m) => m.events).map((ev) => [ev.event_id, ev])).values()]
     : [];
-  const anyAccepted = (name) => answers[name]?.attending === 'yes';
+  const anyAccepted = (name) => Object.values(answers[name]?.attending || {}).includes('yes');
+  const setAttending = (name, key, v) => setAnswers((a) => ({ ...a, [name]: { ...a[name], attending: { ...a[name].attending, [key]: v } } }));
 
   return (
     <section className="center rsvp">
@@ -125,28 +140,28 @@ export default function Rsvp() {
             <fieldset key={m.name} className="guest">
               <legend>{m.name}</legend>
               {m.events.length === 0 && <p className="muted">No events to respond to.</p>}
-              {m.events.length > 0 && (
-                <div className="rsvp-event">
+              {groupsOf(m.events).map((g) => (
+                <div key={g.key} className="rsvp-event">
                   <ul className="rsvp-invited" aria-label={`${m.name} is invited to`}>
-                    {m.events.map((ev) => (
+                    {g.events.map((ev) => (
                       <li key={ev.event_id}>
                         <span className="rsvp-event-title">{ev.title}</span>
-                        <span className="muted small">{[ev.date, ev.start].filter(Boolean).join(' · ')}</span>
+                        <span className="muted small">{when(ev)}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="choice" role="radiogroup" aria-label={m.name}>
+                  <div className="choice" role="radiogroup" aria-label={`${m.name}: ${g.events.map((ev) => ev.title).join(', ')}`}>
                     {[['yes', 'Joyfully accepts'], ['no', 'Regretfully declines']].map(([v, label]) => (
-                      <label key={v} className={answers[m.name].attending === v ? 'on' : ''}>
-                        <input type="radio" name={`${m.name}-attending`} value={v}
-                          checked={answers[m.name].attending === v}
-                          onChange={() => setAnswer(m.name, { attending: v })} />
+                      <label key={v} className={answers[m.name].attending[g.key] === v ? 'on' : ''}>
+                        <input type="radio" name={`${m.name}-${g.key}`} value={v}
+                          checked={answers[m.name].attending[g.key] === v}
+                          onChange={() => setAttending(m.name, g.key, v)} />
                         {label}
                       </label>
                     ))}
                   </div>
                 </div>
-              )}
+              ))}
               {anyAccepted(m.name) && mealOptions.length > 0 && (
                 <label className="field">
                   <span>Meal choice</span>
