@@ -1,25 +1,35 @@
 # Crystal & Jason · July 17, 2027
 
-Our wedding website. It's a React app that Vite compiles to static files, hosted free on GitHub Pages. A Google Sheet holds all the content and the RSVPs.
+Our wedding website. It's a React app hosted on Vercel. A few small Vercel functions in `api/` read and write a private Google Sheet, which holds all the content and the RSVPs.
 
 ```
-GitHub Pages (React build) ──fetch──► Apps Script web app ──► Google Sheet (private)
+Vercel: React build + api/ functions ──Google Sheets API──► Google Sheet (private)
 ```
 
-## 1. Set up the Google Sheet (once, about 10 minutes)
+## 1. Set up the Google Sheet (once, about 15 minutes)
 
-1. Create a new Google Sheet, for example "Wedding Website".
-2. Open **Extensions → Apps Script**. Delete the sample code, paste in all of [`apps-script/Code.gs`](apps-script/Code.gs), and save.
-3. Pick **`setupSheet`** in the function dropdown and click **Run**. Approve the permissions prompt. Google warns that the app isn't verified because it's your own script: click Advanced → Go to project.
-   - This creates every tab and fills it from the website's `content.json`. It also creates the **RSVP** tab with checkbox columns and one test guest.
-   - It downloads `content.json` from the live site, so push the site first (section 3). Otherwise, temporarily change `SEED_URL` at the top of the script.
-4. Click **Deploy → New deployment → Web app**, then set:
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-5. Copy the Web app URL. It ends in `/exec`.
-6. Optional: on the **Settings** tab, put your email in `private_notify_email` to get an email for every RSVP.
+**a. Create the Sheet.** Make a new, empty Google Sheet, for example "Wedding Website". Copy its id from the URL: `docs.google.com/spreadsheets/d/<id>/edit`.
 
-> After changing `Code.gs`, choose **Deploy → Manage deployments → Edit → New version**. That keeps the same URL.
+**b. Create a service account** (the robot user the site signs in as):
+1. Open [console.cloud.google.com](https://console.cloud.google.com/) and create a project, for example "wedding-site".
+2. Go to **APIs & Services → Library**, search for **Google Sheets API**, and click **Enable**.
+3. Go to **IAM & Admin → Service Accounts → Create service account**. Give it a name, and skip the optional role steps.
+4. Open the new account, go to **Keys → Add key → Create new key → JSON**. A `.json` file downloads. Keep it private, and never commit it.
+5. Copy the account's email (it ends in `.iam.gserviceaccount.com`). In the Sheet, click **Share**, paste that email, and give it **Editor** access.
+
+**c. Fill the Sheet.** Copy `.env.example` to `.env.local`, then set:
+- `GOOGLE_SHEET_ID` to the id from step a
+- `GOOGLE_SERVICE_ACCOUNT_KEY` to the whole JSON file's contents, on one line, in single quotes
+
+Then run:
+
+```bash
+npm run setup-sheet
+```
+
+This creates every tab and fills it from `public/content.json`. It also creates the **RSVP** tab with checkbox columns and one test guest. It refuses to touch content tabs that already exist; `npm run setup-sheet -- --overwrite` replaces them. It never overwrites the RSVP tab.
+
+**d. Optional RSVP emails.** Put your email in `private_notify_email` on the **Settings** tab, create a free [resend.com](https://resend.com) account, and set `RESEND_API_KEY`. To send to anyone other than your own Resend account email, verify a domain in Resend and set `RSVP_EMAIL_FROM`, for example `Crystal & Jason <rsvp@yourdomain.com>`.
 
 ## 2. Manage your guest list (the RSVP tab)
 
@@ -41,18 +51,16 @@ Each row is one guest. You fill in the first columns, and the site fills in the 
 ## 3. Deploy the website (Vercel)
 
 1. In Vercel, choose **Add New → Project** and import `alpastortacos/jasonandcrystal2027wedding`. `vercel.json` sets the build, so keep the defaults.
-2. Under **Project → Settings → Environment Variables**, add `VITE_APPS_SCRIPT_URL` with your `/exec` URL, then redeploy.
+2. Under **Project → Settings → Environment Variables**, add `GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT_KEY` (paste the JSON as is; quotes aren't needed here), plus `RESEND_API_KEY` and `RSVP_EMAIL_FROM` if you use them. Then redeploy.
 3. Every push to `main` deploys to production. Every other branch gets its own preview URL.
 
-Without `VITE_APPS_SCRIPT_URL`, the site still works from the bundled `public/content.json`, and the RSVP page says "opening soon".
+Until the Google variables are set, the site runs from the bundled `public/content.json`, and the RSVP page says "opening soon".
 
-**Custom domain:** add it under **Project → Settings → Domains** and point DNS at Vercel as shown there. Then set `SEED_URL` in `apps-script/Code.gs` to `https://<your-domain>/content.json`.
-
-**Legacy GitHub Pages:** `.github/workflows/deploy.yml` still publishes to https://alpastortacos.github.io/jasonandcrystal2027wedding/ (using the repo variable `APPS_SCRIPT_URL`). Delete it and turn off Pages once Vercel is live.
+**Custom domain:** add it under **Project → Settings → Domains** and point DNS at Vercel as shown there.
 
 ## 4. Edit content
 
-Edit the Sheet. Changes appear on the site within 5 minutes, or right away if you use **Wedding site → Publish changes now** in the Sheet's menu bar.
+Edit the Sheet. Changes appear on the site within about a minute: Vercel caches the content for 60 seconds.
 
 | Tab | What it controls |
 |---|---|
@@ -70,9 +78,12 @@ Edit the Sheet. Changes appear on the site within 5 minutes, or right away if yo
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: add VITE_APPS_SCRIPT_URL to test against the real Sheet
-npm run dev                  # http://localhost:5173/
-npm test                     # Apps Script logic tests + browser RSVP test (mock backend)
+cp .env.example .env.local   # optional: add the Google variables to test against the real Sheet
+npm run dev                  # http://localhost:5173/ (also serves api/, like Vercel)
+npm test                     # API logic tests + browser RSVP test (in-memory sheet)
+npm run setup-sheet          # create and fill the Sheet's tabs from public/content.json
 npm run build && npm run preview && npm run screenshots   # screenshots go to scripts/out/site/
 npm run scrape               # re-capture the old Joy site (text, theme, screenshots) into scripts/out/
 ```
+
+`apps-script/Code.gs` is the old Apps Script backend. The site no longer uses it; `api/` replaced it.

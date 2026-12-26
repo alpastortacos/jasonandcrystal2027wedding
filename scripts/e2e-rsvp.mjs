@@ -1,50 +1,23 @@
-// End-to-end RSVP test: serves Code.gs from a local mock backend, builds the site pointed at it
-// (into dist-e2e/, which is gitignored), and walks the RSVP flow in headless Chromium.
+// End-to-end RSVP test: builds the site (into dist-e2e/, which is gitignored), serves it with
+// `vite preview` in this process (which also runs api/*.js) against an in-memory sheet, and walks
+// the RSVP flow in headless Chromium.
 // Usage: node scripts/e2e-rsvp.mjs
-import fs from 'node:fs';
-import http from 'node:http';
-import vm from 'node:vm';
-import { execSync, spawn } from 'node:child_process';
+import { build, preview } from 'vite';
 import { chromium } from 'playwright';
+import { installMockBackend } from './lib/mock-backend.mjs';
 
-const tabs = {
+const { tabs } = installMockBackend({
   Schedule: [['order', 'event_id', 'visibility', 'title', 'date', 'start'],
     ['1', 'ceremony', 'public', 'Wedding Ceremony', 'Saturday, July 17, 2027', '2:30 PM'],
     ['2', 'reception', 'public', 'Wedding Banquet and Reception', 'Saturday, July 17, 2027', '5:00 PM']],
-  Settings: [['key', 'value']],
+  Settings: [['key', 'value'], ['couple_names', 'Crystal & Jason']],
   RSVP: [['party_id', 'full_name', 'ceremony_invited', 'ceremony_response', 'reception_invited', 'reception_response', 'meal', 'dietary', 'email', 'message', 'updated_at'],
     ['1', 'Jane Doe', 'TRUE', '', 'TRUE', '', '', '', '', '', ''],
     ['1', 'John Doe', 'TRUE', '', 'FALSE', '', '', '', '', '', '']],
-};
-const sheet = (n) => ({
-  getDataRange: () => ({ getDisplayValues: () => tabs[n].map((r) => r.slice()) }),
-  getRange: (r, c) => ({ setValue: (v) => { tabs[n][r - 1][c - 1] = String(v); } }),
-});
-const ctx = {
-  SpreadsheetApp: { getActive: () => ({ getSheetByName: (n) => (tabs[n] ? sheet(n) : null) }) },
-  CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {} }) },
-  LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-  ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => s }) },
-  Utilities: { formatDate: () => 'now' }, Session: { getScriptTimeZone: () => 'UTC' }, MailApp: { sendEmail() {} },
-};
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync('apps-script/Code.gs', 'utf8'), ctx);
-const content = JSON.parse(fs.readFileSync('public/content.json', 'utf8'));
+}, { now: 'now' });
 
-const api = http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://x');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Content-Type', 'application/json');
-  if (req.method === 'GET' && u.searchParams.get('action') === 'content') return res.end(JSON.stringify(content));
-  if (req.method === 'GET') return res.end(ctx.doGet({ parameter: Object.fromEntries(u.searchParams) }));
-  let body = '';
-  req.on('data', (d) => (body += d));
-  req.on('end', () => res.end(ctx.doPost({ postData: { contents: body } })));
-}).listen(4180);
-
-execSync('npx vite build --outDir dist-e2e', { env: { ...process.env, VITE_APPS_SCRIPT_URL: 'http://localhost:4180/exec' }, stdio: 'ignore' });
-const preview = spawn('npx', ['vite', 'preview', '--outDir', 'dist-e2e', '--port', '4181', '--strictPort'], { shell: true });
-await new Promise((r) => setTimeout(r, 2500));
+await build({ logLevel: 'silent', build: { outDir: 'dist-e2e' } });
+const server = await preview({ logLevel: 'silent', build: { outDir: 'dist-e2e' }, preview: { port: 4181, strictPort: true } });
 
 const b = await chromium.launch();
 const p = await b.newPage();
@@ -83,7 +56,6 @@ try {
   console.error('FAILED:', err.message);
 } finally {
   await b.close();
-  api.close();
-  preview.kill();
+  await server.close();
   process.exit(failed ? 1 : 0);
 }

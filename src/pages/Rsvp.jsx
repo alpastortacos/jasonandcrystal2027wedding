@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useContent } from '../ContentContext.jsx';
-import { RSVP_ENABLED, lookupGuest, submitRsvp } from '../api.js';
+import { lookupGuest, submitRsvp } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
 import EventCard from '../components/EventCard.jsx';
 import RichText from '../components/RichText.jsx';
@@ -8,7 +8,7 @@ import RichText from '../components/RichText.jsx';
 const fromSheet = (v) => (v === 'Accepted' ? 'yes' : v === 'Declined' ? 'no' : '');
 
 export default function Rsvp() {
-  const { settings } = useContent();
+  const { settings, rsvpEnabled } = useContent();
   const [step, setStep] = useState('lookup'); // lookup → form → done
   const [query, setQuery] = useState('');
   const [party, setParty] = useState(null);
@@ -77,7 +77,7 @@ export default function Rsvp() {
     }
   }
 
-  if (!RSVP_ENABLED) {
+  if (!rsvpEnabled) {
     return (
       <section className="center">
         <PageHeader id="rsvp" fallbackTitle="RSVP" />

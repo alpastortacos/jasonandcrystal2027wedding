@@ -6,6 +6,7 @@ const ContentContext = createContext(null);
 const EMPTY = {
   settings: {}, pages: [], story: [], storyQA: [], schedule: [], weddingParty: [],
   accommodations: [], neighborhoods: [], travel: [], faq: [], registry: [], moments: [],
+  rsvpEnabled: false,
 };
 
 export function ContentProvider({ children }) {

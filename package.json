@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "scrape": "node scripts/scrape-joy.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "test": "node scripts/test-apps-script.mjs && node scripts/e2e-rsvp.mjs"
+    "test": "node scripts/test-api.mjs && node scripts/e2e-rsvp.mjs",
+    "setup-sheet": "node scripts/setup-sheet.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
