@@ -7,6 +7,12 @@ import RichText from '../components/RichText.jsx';
 
 const fromSheet = (v) => (v === 'Accepted' ? 'yes' : v === 'Declined' ? 'no' : '');
 
+// One answer per guest covers every event they're invited to. A saved answer is shown only if it's the same for all of them.
+const savedAnswer = (events) => {
+  const all = [...new Set(events.map((ev) => fromSheet(ev.response)))];
+  return all.length === 1 ? all[0] : '';
+};
+
 export default function Rsvp() {
   const { settings, rsvpEnabled } = useContent();
   const [step, setStep] = useState('lookup'); // lookup → form → done
@@ -35,7 +41,7 @@ export default function Rsvp() {
         a[m.name] = {
           meal: m.meal,
           dietary: m.dietary,
-          responses: Object.fromEntries(m.events.map((ev) => [ev.event_id, fromSheet(ev.response)])),
+          attending: savedAnswer(m.events),
         };
       });
       setAnswers(a);
@@ -48,15 +54,13 @@ export default function Rsvp() {
   }
 
   const setAnswer = (name, patch) => setAnswers((a) => ({ ...a, [name]: { ...a[name], ...patch } }));
-  const setResponse = (name, id, v) =>
-    setAnswers((a) => ({ ...a, [name]: { ...a[name], responses: { ...a[name].responses, [id]: v } } }));
 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
-    const missing = party.members.some((m) => m.events.some((ev) => !answers[m.name].responses[ev.event_id]));
+    const missing = party.members.some((m) => m.events.length > 0 && !answers[m.name].attending);
     if (missing) {
-      setError('Please choose accept or decline for every event.');
+      setError('Please choose accept or decline for each guest.');
       return;
     }
     setBusy(true);
@@ -65,7 +69,10 @@ export default function Rsvp() {
         q: query.trim(),
         email,
         message,
-        members: party.members.map((m) => ({ name: m.name, ...answers[m.name] })),
+        members: party.members.map((m) => {
+          const { attending, meal, dietary } = answers[m.name];
+          return { name: m.name, meal, dietary, responses: Object.fromEntries(m.events.map((ev) => [ev.event_id, attending])) };
+        }),
       });
       if (!res.ok) throw new Error(res.error || 'Something went wrong. Please try again.');
       setStep('done');
@@ -90,7 +97,7 @@ export default function Rsvp() {
   const partyEvents = party
     ? [...new Map(party.members.flatMap((m) => m.events).map((ev) => [ev.event_id, ev])).values()]
     : [];
-  const anyAccepted = (name) => Object.values(answers[name]?.responses || {}).includes('yes');
+  const anyAccepted = (name) => answers[name]?.attending === 'yes';
 
   return (
     <section className="center rsvp">
@@ -118,24 +125,28 @@ export default function Rsvp() {
             <fieldset key={m.name} className="guest">
               <legend>{m.name}</legend>
               {m.events.length === 0 && <p className="muted">No events to respond to.</p>}
-              {m.events.map((ev) => (
-                <div key={ev.event_id} className="rsvp-event">
-                  <div>
-                    <div className="rsvp-event-title">{ev.title}</div>
-                    <div className="muted small">{[ev.date, ev.start].filter(Boolean).join(' · ')}</div>
-                  </div>
-                  <div className="choice" role="radiogroup" aria-label={`${m.name}: ${ev.title}`}>
+              {m.events.length > 0 && (
+                <div className="rsvp-event">
+                  <ul className="rsvp-invited" aria-label={`${m.name} is invited to`}>
+                    {m.events.map((ev) => (
+                      <li key={ev.event_id}>
+                        <span className="rsvp-event-title">{ev.title}</span>
+                        <span className="muted small">{[ev.date, ev.start].filter(Boolean).join(' · ')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="choice" role="radiogroup" aria-label={m.name}>
                     {[['yes', 'Joyfully accepts'], ['no', 'Regretfully declines']].map(([v, label]) => (
-                      <label key={v} className={answers[m.name].responses[ev.event_id] === v ? 'on' : ''}>
-                        <input type="radio" name={`${m.name}-${ev.event_id}`} value={v}
-                          checked={answers[m.name].responses[ev.event_id] === v}
-                          onChange={() => setResponse(m.name, ev.event_id, v)} />
+                      <label key={v} className={answers[m.name].attending === v ? 'on' : ''}>
+                        <input type="radio" name={`${m.name}-attending`} value={v}
+                          checked={answers[m.name].attending === v}
+                          onChange={() => setAnswer(m.name, { attending: v })} />
                         {label}
                       </label>
                     ))}
                   </div>
                 </div>
-              ))}
+              )}
               {anyAccepted(m.name) && mealOptions.length > 0 && (
                 <label className="field">
                   <span>Meal choice</span>

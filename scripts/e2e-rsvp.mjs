@@ -53,16 +53,29 @@ try {
   await p.click('button:has-text("Submit RSVP")');
   console.log('incomplete submit →', await p.textContent('.error'));
 
+  // One choice per guest covers all of that guest's events.
   const radios = await p.$$('.choice label');
-  await radios[0].click(); // Jane: ceremony, accept
-  await radios[3].click(); // Jane: reception, decline
-  await radios[4].click(); // John: ceremony, accept
+  if (radios.length !== 4) throw new Error('expected one accept/decline pair per guest, got ' + radios.length + ' buttons');
+  await radios[0].click(); // Jane: accepts (ceremony + reception)
+  await radios[3].click(); // John: declines (ceremony)
   await p.fill('input[type=email]', 'jane@example.com');
   await p.screenshot({ path: 'scripts/out/site/rsvp-form.png', fullPage: true });
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.screenshot({ path: 'scripts/out/site/rsvp-form-mobile.png', fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 720 });
   await p.click('button:has-text("Submit RSVP")');
   await p.waitForSelector('text=Thank you!');
   console.log('sheet rows →', tabs.RSVP.slice(1).map((r) => r.join(' | ')));
-  if (tabs.RSVP[1][3] !== 'Accepted' || tabs.RSVP[1][5] !== 'Declined' || tabs.RSVP[2][3] !== 'Accepted') throw new Error('Sheet not updated correctly');
+  if (tabs.RSVP[1][3] !== 'Accepted' || tabs.RSVP[1][5] !== 'Accepted' || tabs.RSVP[2][3] !== 'Declined' || tabs.RSVP[2][5] !== '') throw new Error('Sheet not updated correctly');
+
+  // Coming back shows the saved answer per guest.
+  await p.reload();
+  await p.fill('input[autocomplete=name]', 'john doe');
+  await p.click('button:has-text("Continue")');
+  await p.waitForSelector('fieldset.guest');
+  const on = await p.$$eval('.choice label.on', (ls) => ls.map((l) => l.textContent.trim()));
+  console.log('saved answers shown →', on);
+  if (on.join() !== 'Joyfully accepts,Regretfully declines') throw new Error('saved answers not prefilled');
   console.log('RSVP end-to-end test passed ✔');
 } catch (err) {
   failed = true;
