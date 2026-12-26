@@ -30,6 +30,8 @@ jobs:
         env:
           # Set under repo Settings → Secrets and variables → Actions → Variables.
           VITE_APPS_SCRIPT_URL: ${{ vars.APPS_SCRIPT_URL }}
+          # The site now defaults to base / for Vercel; Pages serves it under the repo name.
+          VITE_BASE: /jasonandcrystal2027wedding/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -51,7 +51,7 @@ const p = await b.newPage();
 await p.addInitScript(() => sessionStorage.setItem('popup-seen', '1'));
 let failed = false;
 try {
-  await p.goto('http://localhost:4181/jasonandcrystal2027wedding/#/rsvp');
+  await p.goto('http://localhost:4181/#/rsvp');
   await p.fill('input[autocomplete=name]', 'Nobody Real');
   await p.click('button:has-text("Continue")');
   await p.waitForSelector('.error');

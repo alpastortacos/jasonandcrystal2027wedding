@@ -2,7 +2,7 @@
 // below the fold and is all showing after scrolling to the bottom.
 // Usage: node scripts/check-reveal.mjs [base-url] [page ...]   (needs `npm run preview`)
 import { chromium } from 'playwright';
-const base = process.argv[2] || 'http://localhost:4173/jasonandcrystal2027wedding/';
+const base = process.argv[2] || 'http://localhost:4173/';
 const pages = process.argv.slice(3);
 const list = pages.length ? pages : ['', 'story', 'schedule', 'wedding-party', 'where-to-stay', 'faq', 'registry', 'travel', 'moments', 'rsvp'];
 const b = await chromium.launch();

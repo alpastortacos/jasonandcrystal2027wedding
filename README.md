@@ -38,16 +38,17 @@ Each row is one guest. You fill in the first columns, and the site fills in the 
 - Guests are matched by full name. Case, accents, punctuation, and a missing middle name don't matter. Only people you list can RSVP, and the site never adds rows.
 - Set **`meal_options`** in Settings to a comma-separated list, for example `Beef, Fish, Vegetarian`, to show a meal question. Leave it blank to hide the question.
 
-## 3. Deploy the website
+## 3. Deploy the website (Vercel)
 
-1. On GitHub, open the repo's **Settings → Pages** and set **Source** to **GitHub Actions**.
-2. Under **Settings → Secrets and variables → Actions → Variables**, add `APPS_SCRIPT_URL` with your `/exec` URL.
-3. Push to `main`. The workflow in `.github/workflows/deploy.yml` builds and publishes the site to
-   **https://alpastortacos.github.io/jasonandcrystal2027wedding/**
+1. In Vercel, choose **Add New → Project** and import `alpastortacos/jasonandcrystal2027wedding`. `vercel.json` sets the build, so keep the defaults.
+2. Under **Project → Settings → Environment Variables**, add `VITE_APPS_SCRIPT_URL` with your `/exec` URL, then redeploy.
+3. Every push to `main` deploys to production. Every other branch gets its own preview URL.
 
-Without `APPS_SCRIPT_URL`, the site still works from the bundled `public/content.json`, and the RSVP page says "opening soon".
+Without `VITE_APPS_SCRIPT_URL`, the site still works from the bundled `public/content.json`, and the RSVP page says "opening soon".
 
-**Custom domain:** add a `public/CNAME` file containing your domain, set `VITE_BASE: /` in the workflow's build step, and point DNS at GitHub Pages.
+**Custom domain:** add it under **Project → Settings → Domains** and point DNS at Vercel as shown there. Then set `SEED_URL` in `apps-script/Code.gs` to `https://<your-domain>/content.json`.
+
+**Legacy GitHub Pages:** `.github/workflows/deploy.yml` still publishes to https://alpastortacos.github.io/jasonandcrystal2027wedding/ (using the repo variable `APPS_SCRIPT_URL`). Delete it and turn off Pages once Vercel is live.
 
 ## 4. Edit content
 
@@ -70,7 +71,7 @@ Edit the Sheet. Changes appear on the site within 5 minutes, or right away if yo
 ```bash
 npm install
 cp .env.example .env.local   # optional: add VITE_APPS_SCRIPT_URL to test against the real Sheet
-npm run dev                  # http://localhost:5173/jasonandcrystal2027wedding/
+npm run dev                  # http://localhost:5173/
 npm test                     # Apps Script logic tests + browser RSVP test (mock backend)
 npm run build && npm run preview && npm run screenshots   # screenshots go to scripts/out/site/
 npm run scrape               # re-capture the old Joy site (text, theme, screenshots) into scripts/out/

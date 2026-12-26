@@ -2,7 +2,7 @@
 // Usage: node scripts/test-carousel.mjs [url]   (defaults to the local preview: npm run build && npm run preview)
 import { chromium } from 'playwright';
 
-const URL = process.argv[2] || 'http://localhost:4173/jasonandcrystal2027wedding/';
+const URL = process.argv[2] || 'http://localhost:4173/';
 const b = await chromium.launch();
 const errors = [];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
