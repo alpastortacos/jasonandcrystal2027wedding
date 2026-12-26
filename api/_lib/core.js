@@ -123,7 +123,7 @@ function findParty(rs, q) {
   const byName = new Map(); // partyId → row indexes whose full_name matched
   for (const i of exact.length ? exact : loose) byName.set(pid(i), [...(byName.get(pid(i)) || []), i]);
   const parties = new Set([...byName.keys(), ...byPartyName]);
-  if (parties.size === 0) throw new GuestError("We couldn't find that name on the guest list. Please enter your full name as it appears on your invitation.");
+  if (parties.size === 0) throw new GuestError("We couldn't find that name on the guest list. Please enter your first and last name as they appear on your invitation.");
   if (parties.size > 1) throw new GuestError('More than one guest matches that name. Please enter your full name, including your middle name, or contact us.');
   const [partyId] = parties;
   const members = [];
@@ -131,7 +131,7 @@ function findParty(rs, q) {
   const individual = members.some((j) => /^individual$/i.test(at(j, modeCol).trim()));
   let picked = members;
   if (individual) {
-    if (!byName.has(partyId)) throw new GuestError('Please enter your own full name as it appears on your invitation. Each guest in your party responds separately.');
+    if (!byName.has(partyId)) throw new GuestError('Please enter your own first and last name as they appear on your invitation. Each guest in your party responds separately.');
     picked = byName.get(partyId);
   }
   const rows = picked.map((j) => {
@@ -144,7 +144,7 @@ function findParty(rs, q) {
 }
 
 export function lookup(tabs, q) {
-  if (normalize(q).length < 3) return { found: false, error: 'Please enter your full name.' };
+  if (normalize(q).length < 3) return { found: false, error: 'Please enter your first and last name.' };
   const rs = rsvpTable(tabs);
   let party;
   try {

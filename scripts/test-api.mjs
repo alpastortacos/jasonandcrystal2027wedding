@@ -115,7 +115,7 @@ r = await get('Ann Park');
 assert.equal(r.individual, true);
 assert.equal(r.partyName, '');
 assert.deepEqual(r.members.map((m) => m.name), ['Ann Park']);
-assert.match((await get('The Roommates')).error, /your own full name/);
+assert.match((await get('The Roommates')).error, /your own first and last name/);
 r = await post({ q: 'Ann Park', members: [{ name: 'Bo Kim', responses: { ceremony: 'no' } }] });
 assert.equal(r.ok, false); assert.match(r.error, /not in your party/);
 assert.equal(tabs.RSVP[4][5], 'Accepted'); // Bo's answer untouched

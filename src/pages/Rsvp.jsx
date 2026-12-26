@@ -122,10 +122,10 @@ export default function Rsvp() {
 
       {step === 'lookup' && (
         <form className="rsvp-form narrow" onSubmit={onLookup}>
-          <RichText text={settings.rsvp_intro || 'Enter your full name, or your household name as it appears on your invitation (such as “The Smith Family”).'} />
+          <RichText text={settings.rsvp_intro || 'Enter your first and last name, or your household name as it appears on your invitation (such as “The Smith Family”).'} />
           <label className="field">
-            <span>Your name or household name</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="name" placeholder="First and last name, or “The … Family”" required minLength={3} />
+            <span>Your first and last name, or household name</span>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="name" placeholder="e.g. Jane Smith or The Smith Family" required minLength={3} />
           </label>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn" disabled={busy}>{busy ? 'Finding your invitation…' : 'Continue'}</button>
