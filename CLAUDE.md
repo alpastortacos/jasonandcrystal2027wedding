@@ -83,5 +83,6 @@ After UI changes, run the build and preview, take screenshots, and look at them.
 - Some Our Story Q&A answers (Maldives, Paris, Norway, San Diego) may be Joy sample text; the couple should confirm them.
 - The Seattle sample content from Joy (schedule, travel, FAQ) was deliberately left out.
 - The website Sheet exists ("Crystal & Jason Wedding Website", id in `.env.local`), separate from the couple's planning spreadsheet. Its RSVP tab was filled from their Guest List Tracker (179 guests; ceremony + reception ticked for all, tea ceremony + after party for the couple to tick). The content tabs are not created yet.
+- The planning spreadsheet ("Love in the Details") has a read-only **Website RSVP** tab: `=FILTER(IMPORTRANGE(<website sheet>, "RSVP!A:Z"), …D:D <> "")`. It depends on the RSVP tab's name and on `full_name` staying in column D; columns past Z would be cut off. The site never reads the planning spreadsheet.
 - The schedule has four events: `tea_ceremony` and `after_party` (invite-only, time and venue still blank), `ceremony`, and `reception`.
 - Not done yet: creating the service account and sharing the Sheet with it, running `npm run setup-sheet` (it will add the content tabs and leave RSVP alone), connecting the repo to Vercel, and setting the env vars there. Until then, RSVP shows "opening soon".
