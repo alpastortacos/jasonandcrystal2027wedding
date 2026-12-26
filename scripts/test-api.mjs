@@ -21,6 +21,14 @@ const { tabs, mails } = installMockBackend({
     // The Sheets API drops trailing empty cells, so rows can be shorter than the header.
     ['4', 'Sam Lee', 'TRUE'],
   ],
+  // A second guest list with household names and individual parties; swapped in below.
+  RSVP_FAMILIES: [
+    ['party_id', 'party_name', 'rsvp_as', 'full_name', 'ceremony_invited', 'ceremony_response', 'email'],
+    ['chen', 'The Chen Family', 'family', 'Amy Chen', 'TRUE', '', ''],
+    ['chen', '', '', 'Ben Chen', 'TRUE', '', ''],
+    ['pals', 'The Roommates', 'individual', 'Ann Park', 'TRUE', '', ''],
+    ['pals', 'The Roommates', 'individual', 'Bo Kim', 'TRUE', 'Accepted', ''],
+  ],
 });
 const { GET: content } = await import('../api/content.js');
 const { GET: lookupRoute } = await import('../api/lookup.js');
@@ -81,6 +89,34 @@ assert.equal(mails.length, 1);
 r = await get('Jane Doe');
 assert.equal(r.members[0].events[0].response, 'Accepted');
 assert.equal(r.email, 'j@x.com');
+
+// Household names and individual parties.
+const original = tabs.RSVP;
+tabs.RSVP = tabs.RSVP_FAMILIES;
+r = await get('the chen family');
+assert.equal(r.found, true);
+assert.equal(r.partyName, 'The Chen Family');
+assert.equal(r.individual, false);
+assert.deepEqual(r.members.map((m) => m.name), ['Amy Chen', 'Ben Chen']);
+assert.deepEqual((await get('Chen Family')).members.length, 2); // "The" is optional
+assert.equal((await get('Chen')).found, false); // a bare surname is not enough
+assert.deepEqual((await get('Ben Chen')).members.map((m) => m.name), ['Amy Chen', 'Ben Chen']);
+r = await post({ q: 'The Chen Family', members: [{ name: 'Ben Chen', responses: { ceremony: 'no' } }] });
+assert.equal(r.ok, true, r.error);
+assert.equal(tabs.RSVP[2][5], 'Declined');
+// Individual: own name only shows yourself; household name asks for your own name.
+r = await get('Ann Park');
+assert.equal(r.individual, true);
+assert.equal(r.partyName, '');
+assert.deepEqual(r.members.map((m) => m.name), ['Ann Park']);
+assert.match((await get('The Roommates')).error, /your own full name/);
+r = await post({ q: 'Ann Park', members: [{ name: 'Bo Kim', responses: { ceremony: 'no' } }] });
+assert.equal(r.ok, false); assert.match(r.error, /not in your party/);
+assert.equal(tabs.RSVP[4][5], 'Accepted'); // Bo's answer untouched
+r = await post({ q: 'Ann Park', members: [{ name: 'Ann Park', responses: { ceremony: 'yes' } }] });
+assert.equal(r.ok, true, r.error);
+assert.equal(tabs.RSVP[3][5], 'Accepted');
+tabs.RSVP = original;
 
 // A1 column letters for writes.
 assert.deepEqual([0, 12, 25, 26, 27, 701, 702].map(columnLetter), ['A', 'M', 'Z', 'AA', 'AB', 'ZZ', 'AAA']);

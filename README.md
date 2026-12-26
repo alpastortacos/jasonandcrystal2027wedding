@@ -35,17 +35,23 @@ This creates every tab and fills it from `public/content.json`. It also creates 
 
 Each row is one guest. You fill in the first columns, and the site fills in the rest.
 
-| party_id | full_name | ceremony_invited | ceremony_response | reception_invited | reception_response | meal | dietary | email | message | updated_at |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 12 | Jane Doe | ☑ | *(site)* | ☑ | *(site)* | | | | | |
-| 12 | John Doe | ☑ | *(site)* | ☐ | | | | | | |
+| party_id | party_name | rsvp_as | full_name | ceremony_invited | ceremony_response | reception_invited | reception_response | meal | dietary | email | message | updated_at |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| doe | The Doe Family | family | Jane Doe | ☑ | *(site)* | ☑ | *(site)* | | | | | |
+| doe | The Doe Family | family | John Doe | ☑ | *(site)* | ☐ | | | | | | |
+| pals | | individual | Ann Park | ☑ | *(site)* | ☑ | *(site)* | | | | | |
+| pals | | individual | Bo Kim | ☑ | *(site)* | ☑ | *(site)* | | | | | |
 
-- **party_id** groups a household. Anyone in the party can look up their name and RSVP for everyone in it.
+- **party_id** groups people who were invited together. Give every row in the group the same value (any text, such as `doe` or `12`).
+- **rsvp_as** sets how a party responds. Pick it from the dropdown:
+  - `family` (or blank): anyone in the party types their own name or the `party_name` and answers for everyone in it. Every person needs an answer before the form submits.
+  - `individual`: each person types their own name and answers only for themselves. The others don't see or change those answers. If any row in a party says `individual`, the whole party works this way.
+- **party_name** (optional) lets a family find their invitation by its household name, such as `The Doe Family`. "The" is optional when typing, but a bare surname like `Doe` doesn't match, so strangers can't open an invitation by guessing a common surname. It also shows as the form's heading. Fill it in on at least one row of the party; it does nothing for `individual` parties.
 - Tick **`<event>_invited`** for each event a guest may attend. Guests only see and answer events that are ticked for them, and the server checks the ticks again on submit.
 - To **add an event**, such as a rehearsal dinner:
   1. Add a row to **Schedule** with an `event_id` like `rehearsal`. Set `visibility` to `invite-only` to hide it from the public schedule; invited guests see it after they RSVP.
   2. Add the columns `rehearsal_invited` and `rehearsal_response` to RSVP. Use Insert → Checkbox for the first one.
-- Guests are matched by full name. Case, accents, punctuation, and a missing middle name don't matter. Only people you list can RSVP, and the site never adds rows.
+- Guests are matched by full name (or `party_name`). Case, accents, punctuation, and a missing middle name don't matter. Only people you list can RSVP, and the site never adds rows.
 - Set **`meal_options`** in Settings to a comma-separated list, for example `Beef, Fish, Vegetarian`, to show a meal question. Leave it blank to hide the question.
 
 ## 3. Deploy the website (Vercel)

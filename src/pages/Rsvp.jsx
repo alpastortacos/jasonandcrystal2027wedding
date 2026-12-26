@@ -98,10 +98,10 @@ export default function Rsvp() {
 
       {step === 'lookup' && (
         <form className="rsvp-form narrow" onSubmit={onLookup}>
-          <RichText text={settings.rsvp_intro || 'Enter your full name as it appears on your invitation.'} />
+          <RichText text={settings.rsvp_intro || 'Enter your full name, or your household name as it appears on your invitation (such as “The Smith Family”).'} />
           <label className="field">
-            <span>Full name</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="name" placeholder="First and last name" required minLength={3} />
+            <span>Your name or household name</span>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="name" placeholder="First and last name, or “The … Family”" required minLength={3} />
           </label>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn" disabled={busy}>{busy ? 'Finding your invitation…' : 'Continue'}</button>
@@ -110,7 +110,10 @@ export default function Rsvp() {
 
       {step === 'form' && party && (
         <form className="rsvp-form" onSubmit={onSubmit}>
-          <p>We found your invitation! Please respond for everyone in your party.</p>
+          {party.partyName && <h2 className="section-title">{party.partyName}</h2>}
+          <p>{party.individual || party.members.length === 1
+            ? 'We found your invitation! Please respond below.'
+            : 'We found your invitation! Please respond for everyone in your party.'}</p>
           {party.members.map((m) => (
             <fieldset key={m.name} className="guest">
               <legend>{m.name}</legend>

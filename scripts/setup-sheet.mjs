@@ -49,7 +49,7 @@ for (const [tab, key] of Object.entries(CONTENT_TABS)) {
 }
 
 const events = (data.schedule || []).map((e) => e.event_id).filter(Boolean);
-const rsvpHeaders = ['party_id', 'full_name', ...events.flatMap((id) => [id + '_invited', id + '_response']),
+const rsvpHeaders = ['party_id', 'party_name', 'rsvp_as', 'full_name', ...events.flatMap((id) => [id + '_invited', id + '_response']),
   'meal', 'dietary', 'email', 'message', 'updated_at'];
 const makeRsvp = !existing[RSVP_TAB];
 
@@ -82,7 +82,7 @@ for (const [tab, grid] of Object.entries(grids)) {
   );
 }
 
-// 3. A new RSVP tab: bold header, a checkbox column per event, and one test guest.
+// 3. A new RSVP tab: bold header, a checkbox column per event, a family/individual dropdown, and test guests.
 if (makeRsvp) {
   const id = existing[RSVP_TAB].sheetId;
   requests.push({ repeatCell: {
@@ -94,6 +94,10 @@ if (makeRsvp) {
       range: { sheetId: id, startRowIndex: 1, endRowIndex: 501, startColumnIndex: c, endColumnIndex: c + 1 },
       rule: { condition: { type: 'BOOLEAN' } } } });
   }
+  const m = rsvpHeaders.indexOf('rsvp_as');
+  requests.push({ setDataValidation: {
+    range: { sheetId: id, startRowIndex: 1, endRowIndex: 501, startColumnIndex: m, endColumnIndex: m + 1 },
+    rule: { condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'family' }, { userEnteredValue: 'individual' }] }, showCustomUi: true, strict: true } } });
 }
 
 // Remove the default tab of a new spreadsheet, but only if nothing was typed into it.
@@ -107,13 +111,17 @@ await update(requests);
 // 4. Write the values.
 const values = Object.entries(grids).map(([tab, grid]) => ({ range: `'${tab}'!A1`, values: grid }));
 if (makeRsvp) {
-  const testGuest = rsvpHeaders.map((h) => (h === 'party_id' ? 'test' : h === 'full_name' ? 'Test Guest' : ''));
-  const rsvpValues = [rsvpHeaders, testGuest];
-  if (events.length) rsvpValues[1][rsvpHeaders.indexOf(events[0] + '_invited')] = true; // ticks the checkbox
+  // A family that answers together, and a party whose guests each answer for themselves.
+  const guest = (fields) => rsvpHeaders.map((h) => (h === events[0] + '_invited' ? true : fields[h] ?? '')); // ticks the first event
+  const rsvpValues = [rsvpHeaders,
+    guest({ party_id: 'test-family', party_name: 'The Test Family', rsvp_as: 'family', full_name: 'Test Parent' }),
+    guest({ party_id: 'test-family', party_name: 'The Test Family', rsvp_as: 'family', full_name: 'Test Child' }),
+    guest({ party_id: 'test-friends', rsvp_as: 'individual', full_name: 'Test Friend One' }),
+    guest({ party_id: 'test-friends', rsvp_as: 'individual', full_name: 'Test Friend Two' })];
   values.push({ range: `'${RSVP_TAB}'!A1`, values: rsvpValues });
 }
 await sheetsApi('/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: values }) });
 
 console.log(`Filled ${Object.keys(grids).length} content tabs from public/content.json.`);
-console.log(makeRsvp ? 'Created the RSVP tab with one test guest ("Test Guest"). Delete that row when you are done testing.'
+console.log(makeRsvp ? 'Created the RSVP tab with four test guests (names starting "Test"). Delete those rows when you are done testing.'
   : 'Left the existing RSVP tab unchanged.');

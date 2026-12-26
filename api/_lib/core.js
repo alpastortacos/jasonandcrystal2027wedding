@@ -91,25 +91,49 @@ function rsvpTable(tabs) {
   return { values, headers, eventIds };
 }
 
-/** Finds the party for a name: {partyId, rows: [{rowIndex, obj}]}. Throws a GuestError if 0 or 2+ parties match. */
+/** A family name typed by a guest matches `party_name`, with or without a leading "The". */
+export function partyNamesMatch(query, partyName) {
+  const strip = (s) => normalize(s).replace(/^the /, '');
+  const q = strip(query), n = strip(partyName);
+  return !!q && !!n && q === n;
+}
+
+/**
+ * Finds who a lookup answers for: {partyId, partyName, individual, rows: [{rowIndex, obj}]}.
+ * A query matches a guest's full_name or a party's party_name. Rows with the same party_id are one party.
+ * A party answers together unless a row's rsvp_as says "individual": then each guest looks up their own
+ * name and answers only for themselves. Throws a GuestError if 0 or 2+ parties match.
+ */
 function findParty(rs, q) {
-  const nameCol = rs.headers.indexOf('full_name'), partyCol = rs.headers.indexOf('party_id');
-  const pid = (i) => cell(rs.values[i][partyCol]) || 'row' + i;
-  const parties = new Set();
+  const col = (h) => rs.headers.indexOf(h);
+  const nameCol = col('full_name'), partyCol = col('party_id'), partyNameCol = col('party_name'), modeCol = col('rsvp_as');
+  const at = (i, c) => (c < 0 ? '' : cell(rs.values[i][c]));
+  const pid = (i) => at(i, partyCol) || 'row' + i;
+  const byName = new Map(); // partyId → row indexes whose full_name matched
+  const byPartyName = new Set();
   for (let i = 1; i < rs.values.length; i++) {
-    if (namesMatch(q, rs.values[i][nameCol])) parties.add(pid(i));
+    if (namesMatch(q, at(i, nameCol))) byName.set(pid(i), [...(byName.get(pid(i)) || []), i]);
+    else if (partyNamesMatch(q, at(i, partyNameCol))) byPartyName.add(pid(i));
   }
+  const parties = new Set([...byName.keys(), ...byPartyName]);
   if (parties.size === 0) throw new GuestError("We couldn't find that name on the guest list. Please enter your full name as it appears on your invitation.");
   if (parties.size > 1) throw new GuestError('More than one guest matches that name. Please enter your full name, including your middle name, or contact us.');
   const [partyId] = parties;
-  const rows = [];
-  for (let j = 1; j < rs.values.length; j++) {
-    if (pid(j) !== partyId) continue;
+  const members = [];
+  for (let j = 1; j < rs.values.length; j++) if (pid(j) === partyId) members.push(j);
+  const individual = members.some((j) => /^individual$/i.test(at(j, modeCol).trim()));
+  let picked = members;
+  if (individual) {
+    if (!byName.has(partyId)) throw new GuestError('Please enter your own full name as it appears on your invitation. Each guest in your party responds separately.');
+    picked = byName.get(partyId);
+  }
+  const rows = picked.map((j) => {
     const obj = {};
     rs.headers.forEach((h, k) => { obj[h] = cell(rs.values[j][k]); });
-    rows.push({ rowIndex: j, obj });
-  }
-  return { partyId, rows };
+    return { rowIndex: j, obj };
+  });
+  const partyName = members.map((j) => at(j, partyNameCol).trim()).find(Boolean) || '';
+  return { partyId, partyName: individual ? '' : partyName, individual, rows };
 }
 
 export function lookup(tabs, q) {
@@ -127,6 +151,8 @@ export function lookup(tabs, q) {
   const first = party.rows[0].obj;
   return {
     found: true,
+    partyName: party.partyName,
+    individual: party.individual,
     email: first.email || '',
     message: first.message || '',
     members: party.rows.map(({ obj: o }) => ({

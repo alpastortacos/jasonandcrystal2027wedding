@@ -11,9 +11,11 @@ const { tabs } = installMockBackend({
     ['1', 'ceremony', 'public', 'Wedding Ceremony', 'Saturday, July 17, 2027', '2:30 PM'],
     ['2', 'reception', 'public', 'Wedding Banquet and Reception', 'Saturday, July 17, 2027', '5:00 PM']],
   Settings: [['key', 'value'], ['couple_names', 'Crystal & Jason']],
-  RSVP: [['party_id', 'full_name', 'ceremony_invited', 'ceremony_response', 'reception_invited', 'reception_response', 'meal', 'dietary', 'email', 'message', 'updated_at'],
-    ['1', 'Jane Doe', 'TRUE', '', 'TRUE', '', '', '', '', '', ''],
-    ['1', 'John Doe', 'TRUE', '', 'FALSE', '', '', '', '', '', '']],
+  RSVP: [['party_id', 'full_name', 'ceremony_invited', 'ceremony_response', 'reception_invited', 'reception_response', 'meal', 'dietary', 'email', 'message', 'updated_at', 'party_name', 'rsvp_as'],
+    ['1', 'Jane Doe', 'TRUE', '', 'TRUE', '', '', '', '', '', '', 'The Doe Family', 'family'],
+    ['1', 'John Doe', 'TRUE', '', 'FALSE', '', '', '', '', '', '', 'The Doe Family', 'family'],
+    ['2', 'Ann Park', 'TRUE', '', 'TRUE', '', '', '', '', '', '', '', 'individual'],
+    ['2', 'Bo Kim', 'TRUE', '', 'TRUE', '', '', '', '', '', '', '', 'individual']],
 }, { now: 'now' });
 
 await build({ logLevel: 'silent', build: { outDir: 'dist-e2e' } });
@@ -30,9 +32,20 @@ try {
   await p.waitForSelector('.error');
   console.log('unknown name →', await p.textContent('.error'));
 
-  await p.fill('input[autocomplete=name]', 'jane doe');
+  // An individual guest sees only themselves.
+  await p.fill('input[autocomplete=name]', 'ann park');
   await p.click('button:has-text("Continue")');
   await p.waitForSelector('fieldset.guest');
+  const solo = await p.$$eval('fieldset.guest legend', (ls) => ls.map((l) => l.textContent));
+  console.log('individual guest →', solo);
+  if (solo.join() !== 'Ann Park') throw new Error('Ann should only see herself');
+  await p.click('button:has-text("Back")');
+
+  // A family, found by its household name, answers together.
+  await p.fill('input[autocomplete=name]', 'the doe family');
+  await p.click('button:has-text("Continue")');
+  await p.waitForSelector('fieldset.guest');
+  console.log('household heading →', await p.textContent('.rsvp-form .section-title'));
   const shown = await p.$$eval('fieldset.guest', (fs) => fs.map((f) => f.querySelector('legend').textContent + ': ' + [...f.querySelectorAll('.rsvp-event-title')].map((e) => e.textContent).join(', ')));
   console.log('events shown →', shown);
   if (shown[1] !== 'John Doe: Wedding Ceremony') throw new Error('John should only see the ceremony');
