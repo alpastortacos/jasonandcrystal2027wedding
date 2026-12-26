@@ -99,23 +99,25 @@ assert.equal(r.email, 'j@x.com');
 // Household names and individual parties.
 const original = tabs.RSVP;
 tabs.RSVP = tabs.RSVP_FAMILIES;
-r = await get('the chen family');
+// A household name doesn't find anyone; a guest's own name shows their whole party, headed by party_name.
+assert.equal((await get('the chen family')).found, false);
+assert.equal((await get('Chen Family')).found, false);
+assert.equal((await get('Chen')).found, false);
+r = await get('Ben Chen');
 assert.equal(r.found, true);
 assert.equal(r.partyName, 'The Chen Family');
 assert.equal(r.individual, false);
 assert.deepEqual(r.members.map((m) => m.name), ['Amy Chen', 'Ben Chen']);
-assert.deepEqual((await get('Chen Family')).members.length, 2); // "The" is optional
-assert.equal((await get('Chen')).found, false); // a bare surname is not enough
-assert.deepEqual((await get('Ben Chen')).members.map((m) => m.name), ['Amy Chen', 'Ben Chen']);
-r = await post({ q: 'The Chen Family', members: [{ name: 'Ben Chen', responses: { ceremony: 'no' } }] });
+assert.equal((await post({ q: 'The Chen Family', members: [{ name: 'Ben Chen', responses: { ceremony: 'no' } }] })).ok, false);
+r = await post({ q: 'Amy Chen', members: [{ name: 'Ben Chen', responses: { ceremony: 'no' } }] });
 assert.equal(r.ok, true, r.error);
 assert.equal(tabs.RSVP[2][5], 'Declined');
-// Individual: own name only shows yourself; household name asks for your own name.
+// Individual: own name only shows yourself.
 r = await get('Ann Park');
 assert.equal(r.individual, true);
 assert.equal(r.partyName, '');
 assert.deepEqual(r.members.map((m) => m.name), ['Ann Park']);
-assert.match((await get('The Roommates')).error, /your own first and last name/);
+assert.equal((await get('The Roommates')).found, false);
 r = await post({ q: 'Ann Park', members: [{ name: 'Bo Kim', responses: { ceremony: 'no' } }] });
 assert.equal(r.ok, false); assert.match(r.error, /not in your party/);
 assert.equal(tabs.RSVP[4][5], 'Accepted'); // Bo's answer untouched

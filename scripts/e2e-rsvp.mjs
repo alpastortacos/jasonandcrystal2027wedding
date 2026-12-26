@@ -42,8 +42,8 @@ try {
   if (solo.join() !== 'Ann Park') throw new Error('Ann should only see herself');
   await p.click('button:has-text("Back")');
 
-  // A family, found by its household name, answers together.
-  await p.fill('input[autocomplete=name]', 'the doe family');
+  // A family, found by one member's name, answers together under its household heading.
+  await p.fill('input[autocomplete=name]', 'jane doe');
   await p.click('button:has-text("Continue")');
   await p.waitForSelector('fieldset.guest');
   console.log('household heading →', await p.textContent('.rsvp-form .section-title'));

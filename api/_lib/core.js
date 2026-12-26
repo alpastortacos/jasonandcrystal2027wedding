@@ -93,16 +93,9 @@ function rsvpTable(tabs) {
   return { values, headers, eventIds };
 }
 
-/** A family name typed by a guest matches `party_name`, with or without a leading "The". */
-export function partyNamesMatch(query, partyName) {
-  const strip = (s) => normalize(s).replace(/^the /, '');
-  const q = strip(query), n = strip(partyName);
-  return !!q && !!n && q === n;
-}
-
 /**
  * Finds who a lookup answers for: {partyId, partyName, individual, rows: [{rowIndex, obj}]}.
- * A query matches a guest's full_name or a party's party_name. Rows with the same party_id are one party.
+ * A query matches a guest's full_name (party_name is only the form's heading). Rows with the same party_id are one party.
  * A party answers together unless a row's rsvp_as says "individual": then each guest looks up their own
  * name and answers only for themselves. Throws a GuestError if 0 or 2+ parties match.
  */
@@ -113,27 +106,21 @@ function findParty(rs, q) {
   const pid = (i) => at(i, partyCol) || 'row' + i;
   // An exact full-name match beats a first-and-last-name match, so "Kam Yin Leung" doesn't also hit "Kam Lung Leung".
   const exact = [], loose = [];
-  const byPartyName = new Set();
   for (let i = 1; i < rs.values.length; i++) {
     const name = at(i, nameCol);
     if (normalize(name) && normalize(q) === normalize(name)) exact.push(i);
     else if (namesMatch(q, name)) loose.push(i);
-    else if (partyNamesMatch(q, at(i, partyNameCol))) byPartyName.add(pid(i));
   }
   const byName = new Map(); // partyId → row indexes whose full_name matched
   for (const i of exact.length ? exact : loose) byName.set(pid(i), [...(byName.get(pid(i)) || []), i]);
-  const parties = new Set([...byName.keys(), ...byPartyName]);
+  const parties = new Set(byName.keys());
   if (parties.size === 0) throw new GuestError("We couldn't find that name on the guest list. Please enter your first and last name as they appear on your invitation.");
   if (parties.size > 1) throw new GuestError('More than one guest matches that name. Please enter your full name, including your middle name, or contact us.');
   const [partyId] = parties;
   const members = [];
   for (let j = 1; j < rs.values.length; j++) if (pid(j) === partyId) members.push(j);
   const individual = members.some((j) => /^individual$/i.test(at(j, modeCol).trim()));
-  let picked = members;
-  if (individual) {
-    if (!byName.has(partyId)) throw new GuestError('Please enter your own first and last name as they appear on your invitation. Each guest in your party responds separately.');
-    picked = byName.get(partyId);
-  }
+  const picked = individual ? byName.get(partyId) : members;
   const rows = picked.map((j) => {
     const obj = {};
     rs.headers.forEach((h, k) => { obj[h] = cell(rs.values[j][k]); });
