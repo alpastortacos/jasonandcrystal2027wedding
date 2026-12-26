@@ -48,7 +48,7 @@ if (!process.env.GOOGLE_SHEET_ID) {
 try {
   const meta = await sheetsApi('?fields=' + encodeURIComponent('properties(title),sheets(properties(title))'));
   console.log(`\n✔ Connected to "${meta.properties.title}". Tabs: ${meta.sheets.map((s) => s.properties.title).join(', ')}`);
-  console.log('Next: npm run setup-sheet');
+  if (!meta.sheets.some((s) => s.properties.title === 'Settings')) console.log('Next: npm run setup-sheet');
 } catch (err) {
   const m = err.message;
   console.error('\n✘ ' + m);
