@@ -8,14 +8,16 @@ import RichText from '../components/RichText.jsx';
 const fromSheet = (v) => (v === 'Accepted' ? 'yes' : v === 'Declined' ? 'no' : '');
 
 // A guest answers once for all their regular events, and separately for each event marked rsvp_separately
-// in the Schedule (such as the after party). Each group is {key, events}; the regular group's key is 'main'.
+// in the Schedule (such as the after party). Each group is {key, events, open}; the regular group's key is 'main'.
+// rsvp_separately = later lists the event with no buttons (open: false) until RSVP for it opens.
 const groupsOf = (events) => {
   const main = events.filter((ev) => !ev.separate);
   return [
-    ...(main.length ? [{ key: 'main', events: main }] : []),
-    ...events.filter((ev) => ev.separate).map((ev) => ({ key: ev.event_id, events: [ev] })),
+    ...(main.length ? [{ key: 'main', events: main, open: true }] : []),
+    ...events.filter((ev) => ev.separate).map((ev) => ({ key: ev.event_id, events: [ev], open: ev.rsvpOpen !== false })),
   ];
 };
+const openGroups = (events) => groupsOf(events).filter((g) => g.open);
 
 // A saved answer is shown only if it's the same for every event in the group.
 const savedAnswer = (events) => {
@@ -54,7 +56,7 @@ export default function Rsvp() {
         a[m.name] = {
           meal: m.meal,
           dietary: m.dietary,
-          attending: Object.fromEntries(groupsOf(m.events).map((g) => [g.key, savedAnswer(g.events)])),
+          attending: Object.fromEntries(openGroups(m.events).map((g) => [g.key, savedAnswer(g.events)])),
         };
       });
       setAnswers(a);
@@ -71,7 +73,7 @@ export default function Rsvp() {
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
-    const missing = party.members.some((m) => groupsOf(m.events).some((g) => !answers[m.name].attending[g.key]));
+    const missing = party.members.some((m) => openGroups(m.events).some((g) => !answers[m.name].attending[g.key]));
     if (missing) {
       setError('Please choose accept or decline for each guest and event.');
       return;
@@ -84,7 +86,7 @@ export default function Rsvp() {
         message,
         members: party.members.map((m) => {
           const { attending, meal, dietary } = answers[m.name];
-          const responses = Object.fromEntries(groupsOf(m.events).flatMap((g) => g.events.map((ev) => [ev.event_id, attending[g.key]])));
+          const responses = Object.fromEntries(openGroups(m.events).flatMap((g) => g.events.map((ev) => [ev.event_id, attending[g.key]])));
           return { name: m.name, meal, dietary, responses };
         }),
       });
@@ -150,7 +152,8 @@ export default function Rsvp() {
                       </li>
                     ))}
                   </ul>
-                  <div className="choice" role="radiogroup" aria-label={`${m.name}: ${g.events.map((ev) => ev.title).join(', ')}`}>
+                  {!g.open && <p className="muted small rsvp-later">RSVP coming soon</p>}
+                  {g.open && <div className="choice" role="radiogroup" aria-label={`${m.name}: ${g.events.map((ev) => ev.title).join(', ')}`}>
                     {[['yes', 'Joyfully accepts'], ['no', 'Regretfully declines']].map(([v, label]) => (
                       <label key={v} className={answers[m.name].attending[g.key] === v ? 'on' : ''}>
                         <input type="radio" name={`${m.name}-${g.key}`} value={v}
@@ -159,7 +162,7 @@ export default function Rsvp() {
                         {label}
                       </label>
                     ))}
-                  </div>
+                  </div>}
                 </div>
               ))}
               {anyAccepted(m.name) && mealOptions.length > 0 && (

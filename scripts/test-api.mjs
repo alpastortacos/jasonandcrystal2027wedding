@@ -6,10 +6,10 @@ import { columnLetter } from '../api/_lib/backend.js';
 
 const { tabs, mails } = installMockBackend({
   Schedule: [
-    ['order', 'event_id', 'visibility', 'title', 'date', 'start'],
-    ['1', 'ceremony', 'public', 'Wedding Ceremony', 'Sat', '2:30 PM'],
-    ['2', 'reception', 'public', 'Reception', 'Sat', '5:00 PM'],
-    ['3', 'rehearsal', 'invite-only', 'Rehearsal Dinner', 'Fri', '6:00 PM'],
+    ['order', 'event_id', 'visibility', 'title', 'date', 'start', 'rsvp_separately'],
+    ['1', 'ceremony', 'public', 'Wedding Ceremony', 'Sat', '2:30 PM', ''],
+    ['2', 'reception', 'public', 'Reception', 'Sat', '5:00 PM', ''],
+    ['3', 'rehearsal', 'invite-only', 'Rehearsal Dinner', 'Fri', '6:00 PM', 'later'],
   ],
   Settings: [['key', 'value'], ['couple_names', 'C & J'], ['private_notify_email', 'secret@example.com']],
   RSVP: [
@@ -57,7 +57,8 @@ assert.deepEqual(r.members.map((m) => [m.name, m.events.map((e) => e.event_id)])
 r = await get('le van nguyen');
 assert.deepEqual(r.members[0].events.map((e) => e.event_id), ['ceremony', 'reception', 'rehearsal']);
 assert.equal(r.members[0].events[2].title, 'Rehearsal Dinner'); // invite-only details revealed after lookup
-assert.equal(r.members[0].events[2].separate, false); // no rsvp_separately column → answered with the rest
+assert.equal(r.members[0].events[0].separate, false); // blank rsvp_separately → answered with the rest
+assert.equal(r.members[0].events[2].rsvpOpen, false); // rsvp_separately = later → listed, no answer yet
 assert.equal((await get('Nobody Here')).found, false);
 assert.match((await get('Sam Lee')).error, /More than one/);
 assert.equal((await get('Jane Q Doe')).found, true); // middle name tolerated
@@ -82,6 +83,8 @@ r = await post({ q: 'John Doe', members: [{ name: 'John Doe', responses: { recep
 assert.equal(r.ok, false); assert.match(r.error, /not invited/);
 r = await post({ q: 'Jane Doe', members: [{ name: 'Lê Văn Nguyễn', responses: { ceremony: 'yes' } }] });
 assert.equal(r.ok, false); assert.match(r.error, /not in your party/);
+r = await post({ q: 'Le Van Nguyen', members: [{ name: 'Lê Văn Nguyễn', responses: { rehearsal: 'yes' } }] });
+assert.equal(r.ok, false); assert.match(r.error, /not open yet/);
 r = await post({ q: 'Ghost Person', members: [] });
 assert.equal(r.ok, false);
 r = await post('{not json');

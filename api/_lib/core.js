@@ -82,6 +82,8 @@ export function namesMatch(query, fullName) {
 }
 
 const truthy = (v) => /^(true|yes|y|x|1|✓|✅)$/i.test(cell(v).trim());
+// Schedule rsvp_separately: yes = its own answer; later = listed for invited guests but not open for answers yet.
+const rsvpLater = (ev) => /^later$/i.test(cell(ev && ev.rsvp_separately).trim());
 
 function rsvpTable(tabs) {
   const values = tabs[RSVP_TAB];
@@ -172,7 +174,7 @@ export function lookup(tabs, q) {
             event_id: id, title: ev.title, date: ev.date, start: ev.start, end: ev.end,
             venue: ev.venue, notes: ev.notes, attire: ev.attire, visibility: ev.visibility,
             calendar_start: ev.calendar_start, calendar_end: ev.calendar_end,
-            separate: truthy(ev.rsvp_separately),
+            separate: truthy(ev.rsvp_separately) || rsvpLater(ev), rsvpOpen: !rsvpLater(ev),
             response: o[id + '_response'] || '',
           };
         }),
@@ -195,6 +197,7 @@ export function planRsvp(tabs, body, now) {
   const has = (name) => rs.headers.includes(name);
   const updates = [];
   const summary = [];
+  const later = new Set(tableToRows(tabs.Schedule).filter(rsvpLater).map((r) => r.event_id));
 
   for (const m of Array.isArray(body.members) ? body.members : []) {
     const row = party.rows.find((r) => normalize(r.obj.full_name) === normalize(m && m.name));
@@ -203,6 +206,7 @@ export function planRsvp(tabs, body, now) {
     const line = [row.obj.full_name];
     for (const [eventId, answer] of Object.entries(m.responses || {})) {
       if (!truthy(row.obj[eventId + '_invited'])) throw new GuestError(row.obj.full_name + ' is not invited to ' + eventId);
+      if (later.has(eventId)) throw new GuestError('RSVP for ' + eventId + ' is not open yet');
       const v = answer === 'yes' ? 'Accepted' : answer === 'no' ? 'Declined' : '';
       set(eventId + '_response', v);
       line.push(eventId + ': ' + v);
