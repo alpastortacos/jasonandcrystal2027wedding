@@ -19,7 +19,7 @@ browser ──GET /api/content, GET /api/lookup?q=, POST /api/rsvp──► api/
   - `core.js`: all the rules (content filtering, name matching, invite checks, cell writes), with no Google code. Tests run against it.
   - `backend.js`: Sheets read/write with a hand-signed service-account JWT (no SDK), Resend email, and the `updated_at` timestamp. `getBackend()` returns `globalThis.__weddingBackend` when tests install the in-memory sheet from `scripts/lib/mock-backend.mjs`.
   - Env vars: `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_KEY` (whole JSON key), optional `RESEND_API_KEY`, `RSVP_EMAIL_FROM`, `TIME_ZONE`. Missing Google vars → `/api/content` returns 204 (site uses content.json quietly), lookup and RSVP return 503 "not connected".
-  - It reads `formattedValue`s, so dates and times stay as typed. It writes with `valueInputOption: RAW`, so guest text never becomes a formula.
+  - It reads only the site's tabs (`CONTENT_TABS` + `RSVP`), never other tabs in the spreadsheet. It reads `formattedValue`s, so dates and times stay as typed. It writes with `valueInputOption: RAW`, so guest text never becomes a formula.
   - `/api/content` is cached by Vercel's CDN (`s-maxage=60`), so Sheet edits show within about a minute. The other routes are `no-store`.
 - **Local API:** the `vercelApi()` plugin in `vite.config.js` serves `api/*.js` under `npm run dev` and `npm run preview`, and loads `.env.local` into `process.env`. No Vercel CLI needed.
 - **Content flow:** `src/api.js` `getContent()` fetches `/api/content` and falls back to `public/content.json` if that fails. It sets `rsvpEnabled` to true only when the Sheet answered; `Rsvp.jsx` shows "opening soon" otherwise. `src/ContentContext.jsx` paints the last copy cached in localStorage first, then refreshes it.
@@ -82,4 +82,6 @@ After UI changes, run the build and preview, take screenshots, and look at them.
 - "Book Room Block" (`accommodations[].book_url`) and the registry "Contribute" links still point to Joy pages. Replace them with the IHG group link and real fund links.
 - Some Our Story Q&A answers (Maldives, Paris, Norway, San Diego) may be Joy sample text; the couple should confirm them.
 - The Seattle sample content from Joy (schedule, travel, FAQ) was deliberately left out.
-- Not done yet: connecting the repo to Vercel, creating the Google Sheet and service account, running `npm run setup-sheet`, and setting the env vars on Vercel. Until then, RSVP shows "opening soon".
+- The website Sheet exists ("Crystal & Jason Wedding Website", id in `.env.local`), separate from the couple's planning spreadsheet. Its RSVP tab was filled from their Guest List Tracker (179 guests; ceremony + reception ticked for all, tea ceremony + after party for the couple to tick). The content tabs are not created yet.
+- The schedule has four events: `tea_ceremony` and `after_party` (invite-only, time and venue still blank), `ceremony`, and `reception`.
+- Not done yet: creating the service account and sharing the Sheet with it, running `npm run setup-sheet` (it will add the content tabs and leave RSVP alone), connecting the repo to Vercel, and setting the env vars there. Until then, RSVP shows "opening soon".

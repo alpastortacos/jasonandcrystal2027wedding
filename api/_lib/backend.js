@@ -7,6 +7,7 @@
 //   RSVP_EMAIL_FROM             optional sender, for example "Crystal & Jason <rsvp@yourdomain.com>"
 //   TIME_ZONE                   optional, for the updated_at column (default America/New_York)
 import crypto from 'node:crypto';
+import { CONTENT_TABS, RSVP_TAB } from './core.js';
 
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
 
@@ -72,9 +73,17 @@ export function columnLetter(i) {
 
 const quoteTab = (name) => `'${name.replace(/'/g, "''")}'`;
 
-/** Every tab's cells as displayed (dates and times stay as typed), in one request. */
+/**
+ * The site's tabs (content tabs + RSVP), cells as displayed so dates and times stay as typed.
+ * Any other tab in the spreadsheet is never downloaded. Two requests: tab titles, then their cells.
+ */
 async function read() {
-  const data = await sheetsApi('?fields=' + encodeURIComponent('sheets(properties(title),data(rowData(values(formattedValue))))'));
+  const wanted = new Set([...Object.keys(CONTENT_TABS), RSVP_TAB]);
+  const meta = await sheetsApi('?fields=' + encodeURIComponent('sheets(properties(title))'));
+  const present = (meta.sheets || []).map((s) => s.properties.title).filter((t) => wanted.has(t));
+  if (!present.length) return {};
+  const ranges = present.map((t) => 'ranges=' + encodeURIComponent(quoteTab(t))).join('&');
+  const data = await sheetsApi('?' + ranges + '&fields=' + encodeURIComponent('sheets(properties(title),data(rowData(values(formattedValue))))'));
   const tabs = {};
   for (const sheet of data.sheets || []) {
     const rows = ((sheet.data && sheet.data[0] && sheet.data[0].rowData) || []).map((r) =>

@@ -109,12 +109,17 @@ function findParty(rs, q) {
   const nameCol = col('full_name'), partyCol = col('party_id'), partyNameCol = col('party_name'), modeCol = col('rsvp_as');
   const at = (i, c) => (c < 0 ? '' : cell(rs.values[i][c]));
   const pid = (i) => at(i, partyCol) || 'row' + i;
-  const byName = new Map(); // partyId → row indexes whose full_name matched
+  // An exact full-name match beats a first-and-last-name match, so "Kam Yin Leung" doesn't also hit "Kam Lung Leung".
+  const exact = [], loose = [];
   const byPartyName = new Set();
   for (let i = 1; i < rs.values.length; i++) {
-    if (namesMatch(q, at(i, nameCol))) byName.set(pid(i), [...(byName.get(pid(i)) || []), i]);
+    const name = at(i, nameCol);
+    if (normalize(name) && normalize(q) === normalize(name)) exact.push(i);
+    else if (namesMatch(q, name)) loose.push(i);
     else if (partyNamesMatch(q, at(i, partyNameCol))) byPartyName.add(pid(i));
   }
+  const byName = new Map(); // partyId → row indexes whose full_name matched
+  for (const i of exact.length ? exact : loose) byName.set(pid(i), [...(byName.get(pid(i)) || []), i]);
   const parties = new Set([...byName.keys(), ...byPartyName]);
   if (parties.size === 0) throw new GuestError("We couldn't find that name on the guest list. Please enter your full name as it appears on your invitation.");
   if (parties.size > 1) throw new GuestError('More than one guest matches that name. Please enter your full name, including your middle name, or contact us.');

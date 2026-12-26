@@ -8,7 +8,7 @@ Vercel: React build + api/ functions ──Google Sheets API──► Google She
 
 ## 1. Set up the Google Sheet (once, about 15 minutes)
 
-**a. Create the Sheet.** Make a new, empty Google Sheet, for example "Wedding Website". Copy its id from the URL: `docs.google.com/spreadsheets/d/<id>/edit`.
+**a. Create the Sheet.** Make a new, empty Google Sheet, for example "Wedding Website". Copy its id from the URL: `docs.google.com/spreadsheets/d/<id>/edit`. Keep it separate from any planning spreadsheet: the site's service account can edit the whole file it's shared with. The site reads only its own tabs (the ones in section 4, plus RSVP) and ignores any others.
 
 **b. Create a service account** (the robot user the site signs in as):
 1. Open [console.cloud.google.com](https://console.cloud.google.com/) and create a project, for example "wedding-site".
@@ -27,7 +27,7 @@ Then run:
 npm run setup-sheet
 ```
 
-This creates every tab and fills it from `public/content.json`. It also creates the **RSVP** tab with checkbox columns and one test guest. It refuses to touch content tabs that already exist; `npm run setup-sheet -- --overwrite` replaces them. It never overwrites the RSVP tab.
+This creates every tab and fills it from `public/content.json`. It also creates the **RSVP** tab, with a checkbox column per event, a `family`/`individual` dropdown, and four test guests, unless an RSVP tab already exists. It refuses to touch content tabs that already exist; `npm run setup-sheet -- --overwrite` replaces them. It never overwrites the RSVP tab.
 
 **d. Optional RSVP emails.** Put your email in `private_notify_email` on the **Settings** tab, create a free [resend.com](https://resend.com) account, and set `RESEND_API_KEY`. To send to anyone other than your own Resend account email, verify a domain in Resend and set `RSVP_EMAIL_FROM`, for example `Crystal & Jason <rsvp@yourdomain.com>`.
 

@@ -28,6 +28,8 @@ const { tabs, mails } = installMockBackend({
     ['chen', '', '', 'Ben Chen', 'TRUE', '', ''],
     ['pals', 'The Roommates', 'individual', 'Ann Park', 'TRUE', '', ''],
     ['pals', 'The Roommates', 'individual', 'Bo Kim', 'TRUE', 'Accepted', ''],
+    ['k1', '', '', 'Kam Yin Leung', 'TRUE', '', ''],
+    ['k2', '', '', 'Kam Lung Leung', 'TRUE', '', ''],
   ],
 });
 const { GET: content } = await import('../api/content.js');
@@ -116,6 +118,9 @@ assert.equal(tabs.RSVP[4][5], 'Accepted'); // Bo's answer untouched
 r = await post({ q: 'Ann Park', members: [{ name: 'Ann Park', responses: { ceremony: 'yes' } }] });
 assert.equal(r.ok, true, r.error);
 assert.equal(tabs.RSVP[3][5], 'Accepted');
+// An exact full name wins over a first+last match in another party; first+last alone is still ambiguous.
+assert.deepEqual((await get('Kam Yin Leung')).members.map((m) => m.name), ['Kam Yin Leung']);
+assert.match((await get('Kam Leung')).error, /More than one/);
 tabs.RSVP = original;
 
 // A1 column letters for writes.
