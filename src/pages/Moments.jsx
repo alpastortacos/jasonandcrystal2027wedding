@@ -19,18 +19,21 @@ export default function Moments() {
   }, [open, moments.length]);
 
   return (
-    <section className="center">
-      <PageHeader id="moments" fallbackTitle="Moments" />
-      {settings.moments_upload_url && (
-        <a className="btn" href={settings.moments_upload_url} target="_blank" rel="noreferrer">Share your photos</a>
-      )}
-      <div className="gallery">
-        {moments.map((m, i) => (
-          <button key={i} className="gallery-item" onClick={() => setOpen(i)} aria-label={m.caption || `Photo ${i + 1}`}>
-            <img src={asset(m.photo)} alt={m.caption || ''} loading="lazy" />
-          </button>
-        ))}
-      </div>
+    <>
+      <PageHeader id="moments" fallbackTitle="Moments">
+        {settings.moments_upload_url && (
+          <a className="btn" href={settings.moments_upload_url} target="_blank" rel="noreferrer">Share your photos</a>
+        )}
+      </PageHeader>
+      <section className="band band-cream">
+        <div className="measure-wide gallery">
+          {moments.map((m, i) => (
+            <button key={i} className="gallery-item" onClick={() => setOpen(i)} aria-label={m.caption || `Photo ${i + 1}`}>
+              <img src={asset(m.photo)} alt={m.caption || ''} loading="lazy" />
+            </button>
+          ))}
+        </div>
+      </section>
 
       {open >= 0 && moments[open] && (
         <div className="lightbox" onClick={() => setOpen(-1)} role="dialog" aria-modal="true">
@@ -47,6 +50,6 @@ export default function Moments() {
           )}
         </div>
       )}
-    </section>
+    </>
   );
 }

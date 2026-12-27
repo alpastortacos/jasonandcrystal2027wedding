@@ -102,10 +102,12 @@ export default function Rsvp() {
 
   if (!rsvpEnabled) {
     return (
-      <section className="center">
+      <>
         <PageHeader id="rsvp" fallbackTitle="RSVP" />
-        <p>Online RSVP is opening soon. Please check back later!</p>
-      </section>
+        <section className="band band-cream center">
+          <div className="measure"><p>Online RSVP is opening soon. Please check back later!</p></div>
+        </section>
+      </>
     );
   }
 
@@ -117,8 +119,10 @@ export default function Rsvp() {
   const setAttending = (name, key, v) => setAnswers((a) => ({ ...a, [name]: { ...a[name], attending: { ...a[name].attending, [key]: v } } }));
 
   return (
-    <section className="center rsvp">
+    <>
       <PageHeader id="rsvp" fallbackTitle="RSVP" />
+      <section className="band band-cream center rsvp">
+      <div className="measure">
 
       {step === 'lookup' && (
         <form className="rsvp-form narrow" onSubmit={onLookup}>
@@ -128,7 +132,7 @@ export default function Rsvp() {
             <input value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="name" placeholder="e.g. Jane Smith" required minLength={3} />
           </label>
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn" disabled={busy}>{busy ? 'Finding your invitation…' : 'Continue'}</button>
+          <button className="btn btn-solid" disabled={busy}>{busy ? 'Finding your invitation…' : 'Continue'}</button>
         </form>
       )}
 
@@ -193,7 +197,7 @@ export default function Rsvp() {
           {error && <p className="error" role="alert">{error}</p>}
           <div className="btn-row">
             <button type="button" className="btn btn-ghost" onClick={() => { setStep('lookup'); setError(''); }}>Back</button>
-            <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Submit RSVP'}</button>
+            <button className="btn btn-solid" disabled={busy}>{busy ? 'Sending…' : 'Submit RSVP'}</button>
           </div>
         </form>
       )}
@@ -210,6 +214,8 @@ export default function Rsvp() {
           )}
         </div>
       )}
-    </section>
+      </div>
+      </section>
+    </>
   );
 }

@@ -6,7 +6,7 @@ const SECONDS_PER_PHOTO = 6; // scroll speed: how long one photo takes to pass
  * A hero_photos entry can end in "@NN%" to choose which part of the photo stays in the crop:
  * "photos/x.jpg@72%" keeps the area 72% of the way down. Without a suffix, the CSS default (35%) applies.
  */
-function parsePhoto(entry) {
+export function parsePhoto(entry) {
   const m = /^(.*)@(\d{1,3}%)$/.exec(entry);
   return m ? { src: m[1], focus: m[2] } : { src: entry, focus: null };
 }

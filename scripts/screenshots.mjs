@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 const out = process.argv[2] || 'scripts/out/site';
 import fs from 'node:fs'; fs.mkdirSync(out, { recursive: true });
-const base = 'http://localhost:4173/';
+const base = process.env.BASE_URL || 'http://localhost:4173/';
 const pages = ['', 'story', 'schedule', 'wedding-party', 'where-to-stay', 'faq', 'registry', 'travel', 'moments', 'rsvp'];
 const b = await chromium.launch();
 const errors = [];

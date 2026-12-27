@@ -55,13 +55,13 @@ export function EventList({ events, showMaps = false }) {
     <div className="events">
       {days.map((day, d) => (
         <div key={d} className="event-day">
-          <h2 className="event-date">{day.date || 'To Be Announced'}</h2>
+          <h2 className="event-date"><span>{day.date || 'To Be Announced'}</span></h2>
           {day.events.map((ev, i) => {
             // Show the embedded map once per venue, on that venue's last event, as Joy does.
             const rest = events.slice(events.indexOf(ev) + 1);
             const showMap = showMaps && !rest.some((e) => e.venue === ev.venue) && !seenVenues.has(ev.venue);
             seenVenues.add(ev.venue);
-            return <EventCard key={ev.event_id || i} ev={ev} showMap={showMap} />;
+            return <EventCard key={ev.event_id || i} ev={ev} n={events.indexOf(ev) + 1} showMap={showMap} />;
           })}
         </div>
       ))}
@@ -69,12 +69,15 @@ export function EventList({ events, showMaps = false }) {
   );
 }
 
-/** One event: time | details. */
-export default function EventCard({ ev, showMap }) {
+/** One event: number and time | details. */
+export default function EventCard({ ev, n, showMap }) {
   const time = [ev.start, ev.end].filter(Boolean).join(' to ');
   return (
     <div className="event">
-      <div className="event-time">{time}</div>
+      <div className="event-time">
+        {n != null && <span className="event-num" aria-hidden="true">{String(n).padStart(2, '0')}</span>}
+        {time}
+      </div>
       <div className="event-body">
         <h3 className="event-title">{ev.title}</h3>
         <RichText text={ev.notes} />

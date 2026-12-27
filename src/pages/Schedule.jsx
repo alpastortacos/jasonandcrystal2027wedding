@@ -5,9 +5,11 @@ import { EventList } from '../components/EventCard.jsx';
 export default function Schedule() {
   const { schedule } = useContent();
   return (
-    <section>
-      <div className="center"><PageHeader id="schedule" fallbackTitle="Schedule" /></div>
-      <EventList events={schedule} showMaps />
-    </section>
+    <>
+      <PageHeader id="schedule" fallbackTitle="Schedule" />
+      <section className="band band-cream">
+        <div className="measure-mid"><EventList events={schedule} showMaps /></div>
+      </section>
+    </>
   );
 }

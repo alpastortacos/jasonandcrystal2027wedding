@@ -10,7 +10,7 @@ import useScrollReveal from './useScrollReveal.js';
 const REVEAL = [
   '.page-title', '.section-title', '.event-date', '.rich > *', '.center > p', '.center > .btn',
   '.welcome > :not(.rich)', '.story-block > :not(.rich)', '.travel-block > :not(.rich)',
-  '.qa', '.card', '.event', '.person', '.rsvp-form',
+  '.kicker', '.neighborhoods-intro', '.qa', '.card', '.event', '.person', '.rsvp-form',
 ].join(', ');
 
 // Nav items in Joy's order. `has` hides an item when its Sheet tab is empty.
@@ -51,6 +51,11 @@ export default function Layout() {
         <button className="menu-btn" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
           <span /><span /><span />
         </button>
+        {settings.date_display && (
+          <p className="masthead-meta">
+            {settings.date_display}{settings.location_display && <><span className="dot" aria-hidden="true">·</span>{settings.location_display}</>}
+          </p>
+        )}
         <NavLink to="/" className="names">{names}</NavLink>
         <nav className="nav-desktop" aria-label="Main">
           {items.map((n) => (
