@@ -26,6 +26,16 @@ async function getJson(url, options) {
 }
 
 /**
+ * The same filtering the server's buildContent() applies, for the bundled content.json fallback:
+ * invite-only schedule rows and private_ settings never render.
+ */
+function publicOnly(c) {
+  const settings = Object.fromEntries(Object.entries(c.settings || {}).filter(([k]) => !k.startsWith('private_')));
+  const schedule = (c.schedule || []).filter((r) => (r.visibility || 'public') === 'public');
+  return { ...c, settings, schedule };
+}
+
+/**
  * Loads site content from the Google Sheet (through /api/content), falling back to the bundled
  * content.json. `rsvpEnabled` is true only when the Sheet answered, because RSVPs need it too.
  */
@@ -41,7 +51,7 @@ export async function getContent() {
   } catch (err) {
     console.warn('Sheet content unavailable, using bundled content.json', err);
   }
-  if (!data) data = { ...(await getJson(asset('content.json'))), rsvpEnabled: false };
+  if (!data) data = { ...publicOnly(await getJson(asset('content.json'))), rsvpEnabled: false };
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(data));
   } catch {
