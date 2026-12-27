@@ -79,7 +79,7 @@ After UI changes, run the build and preview, take screenshots, and look at them.
 
 ## Open items (from the Joy migration)
 
-- "Book Room Block" (`accommodations[].book_url`) and the registry "Contribute" links still point to Joy pages. Replace them with the IHG group link and real fund links.
+- The registry "Contribute" links still point to Joy pages. Replace them with real fund links. (The hotel block now uses the IHG group link, code CJW, Jul 16–18; Joy's rate, deadline and phone details were dropped by request.)
 - Some Our Story Q&A answers (Maldives, Paris, Norway, San Diego) may be Joy sample text; the couple should confirm them.
 - The Seattle sample content from Joy (schedule, travel, FAQ) was deliberately left out.
 - The website Sheet exists ("Crystal & Jason Wedding Website", id in `.env.local`), separate from the couple's planning spreadsheet. Its RSVP tab was filled from their Guest List Tracker (179 guests; ceremony, reception and after party ticked for all, tea ceremony for the couple to tick). `npm run setup-sheet` has been run, so all 13 tabs exist. The service account is `wedding-website@wedding-website-518921.iam.gserviceaccount.com`; its key is in `.env.local`.

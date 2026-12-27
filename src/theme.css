@@ -213,6 +213,7 @@ hr.divider {
 .facts { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 8px 0 4px; }
 .facts span { display: block; font: 600 11px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .hotel .btn-row { justify-content: flex-start; }
+.hotel-address { display: block; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .hotel .btn { margin: 4px 8px 4px 0; }
 .bullets { padding-left: 18px; font-size: 14px; }
 .bullets li { margin-bottom: 6px; }

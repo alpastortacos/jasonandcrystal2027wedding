@@ -14,9 +14,16 @@ export default function WhereToStay() {
           {h.photo && <img className="card-img" src={asset(h.photo)} alt="" loading="lazy" />}
           {h.label && <div className="eyebrow">{h.label}</div>}
           <h2 className="card-title">{h.name}</h2>
+          {h.address && (
+            <a className="muted hotel-address" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.address)}`} target="_blank" rel="noreferrer">
+              {h.address}
+            </a>
+          )}
           {h.distance && <div className="muted">{h.distance}</div>}
           <RichText text={h.description} />
           <div className="facts">
+            {h.check_in && <div><span>Check in</span>{h.check_in}</div>}
+            {h.check_out && <div><span>Check out</span>{h.check_out}</div>}
             {h.book_before && <div><span>Book before</span>{h.book_before}</div>}
             {h.rate && <div><span>Group rate</span>{h.rate}</div>}
             {h.code && <div><span>Group code</span>{h.code}</div>}
