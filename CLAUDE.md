@@ -46,9 +46,12 @@ Variables live in `src/theme.css`:
 - wine names on mobile `--wine`
 - fonts: Playfair Display for names and titles, Raleway for body text, Montserrat for buttons and the UI
 
-Layout:
-- A centered green column, `--col: 1040px`.
-- Full-bleed photo strip on the Welcome page.
+Layout ("editorial" style, chosen by the couple over invitation / Chinatown-night alternatives, which stay on local `style/*` branches):
+- No boxed column: full-width sections alternate olive (cream text) and cream (olive text, wine headings); the colour variables switch per section so links, buttons and RSVP inputs work on both.
+- Cream masthead: dateline, wine Playfair names, nav between rules, RSVP as an olive pill. Deep olive footer.
+- Pages with a banner open with it full width and the title overlaid (`PageHeader.jsx`); a banner listed in `hero_photos` with `@NN%` reuses that crop. Pages without a banner open on an olive title band.
+- Full-bleed photo strip on the Welcome page, then the welcome text in EN / 中文 / Tiếng Việt columns (split at its `---` dividers).
+- Story chapters are photo-beside-text spreads that borrow `hero_photos`; small numbered eyebrows come from `Kicker.jsx`.
 - On phones (≤760px), the names sit on the cream background with a hamburger menu.
 - The "Message from the Couple" popup shows once per session (`sessionStorage` `popup-seen`).
 - Don't copy Joy's floral wallpaper art. `settings.pattern_url` lets the couple supply their own.
