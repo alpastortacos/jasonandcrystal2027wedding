@@ -33,20 +33,55 @@ function icsUrl(ev) {
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
 }
 
-/** One event in Joy's schedule layout: date | time | details. */
-export default function EventCard({ ev, showDate, showMap }) {
+// Small line icons, drawn in the text colour, instead of emoji (which render differently on each system).
+const Icon = ({ d }) => (
+  <svg className="event-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+    <path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const ICON_ATTIRE = 'M9 3l3 3 3-3M9 3L5 5.5 6.5 10 8 9v12h8V9l1.5 1L19 5.5 15 3M12 6v4';
+const ICON_PIN = 'M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z';
+
+/** Events grouped by day: the date once as a heading, then each event as time | details. */
+export function EventList({ events, showMaps = false }) {
+  const days = [];
+  for (const ev of events) {
+    const last = days[days.length - 1];
+    if (last && last.date === ev.date) last.events.push(ev);
+    else days.push({ date: ev.date, events: [ev] });
+  }
+  const seenVenues = new Set();
+  return (
+    <div className="events">
+      {days.map((day, d) => (
+        <div key={d} className="event-day">
+          <h2 className="event-date">{day.date || 'To Be Announced'}</h2>
+          {day.events.map((ev, i) => {
+            // Show the embedded map once per venue, on that venue's last event, as Joy does.
+            const rest = events.slice(events.indexOf(ev) + 1);
+            const showMap = showMaps && !rest.some((e) => e.venue === ev.venue) && !seenVenues.has(ev.venue);
+            seenVenues.add(ev.venue);
+            return <EventCard key={ev.event_id || i} ev={ev} showMap={showMap} />;
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One event: time | details. */
+export default function EventCard({ ev, showMap }) {
   const time = [ev.start, ev.end].filter(Boolean).join(' to ');
   return (
     <div className="event">
-      <div className="event-date">{showDate ? ev.date || 'To Be Announced' : ''}</div>
       <div className="event-time">{time}</div>
       <div className="event-body">
         <h3 className="event-title">{ev.title}</h3>
         <RichText text={ev.notes} />
-        {ev.attire && <p className="event-meta"><span aria-hidden>👔</span> {ev.attire}</p>}
+        {ev.attire && <p className="event-meta"><Icon d={ICON_ATTIRE} /> {ev.attire}</p>}
         {ev.venue && (
           <p className="event-meta">
-            <span aria-hidden>📍</span>{' '}
+            <Icon d={ICON_PIN} />{' '}
             <a href={ev.map_url || mapsSearch(ev.venue)} target="_blank" rel="noreferrer">{ev.venue}</a>
           </p>
         )}

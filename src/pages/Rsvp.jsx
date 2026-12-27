@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useContent } from '../ContentContext.jsx';
 import { lookupGuest, submitRsvp } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
-import EventCard from '../components/EventCard.jsx';
+import { EventList } from '../components/EventCard.jsx';
 import RichText from '../components/RichText.jsx';
 
 const fromSheet = (v) => (v === 'Accepted' ? 'yes' : v === 'Declined' ? 'no' : '');
@@ -205,11 +205,7 @@ export default function Rsvp() {
           {partyEvents.length > 0 && (
             <>
               <h2 className="section-title">Your events</h2>
-              <div className="events">
-                {partyEvents.map((ev, i) => (
-                  <EventCard key={ev.event_id} ev={ev} showDate={i === 0 || ev.date !== partyEvents[i - 1].date} showMap={false} />
-                ))}
-              </div>
+              <EventList events={partyEvents} />
             </>
           )}
         </div>

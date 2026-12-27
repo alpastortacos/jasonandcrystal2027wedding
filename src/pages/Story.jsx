@@ -16,8 +16,9 @@ export default function Story() {
           <RichText text={s.body} />
         </div>
       ))}
+      {storyQA.length > 0 && story.length > 0 && <hr className="divider" />}
       {storyQA.length > 0 && (
-        <div className="qa-list">
+        <div className="qa-list story-qa">
           {storyQA.map((q, i) => (
             <div key={i} className="qa">
               <h3>{q.question}</h3>

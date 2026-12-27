@@ -8,7 +8,7 @@ import useScrollReveal from './useScrollReveal.js';
 // Text that fades in the first time it scrolls into view, on every page.
 // Photos (banner, carousel, gallery) are left out. See useScrollReveal.js.
 const REVEAL = [
-  '.page-title', '.section-title', '.rich > *', '.center > p', '.center > .btn',
+  '.page-title', '.section-title', '.event-date', '.rich > *', '.center > p', '.center > .btn',
   '.welcome > :not(.rich)', '.story-block > :not(.rich)', '.travel-block > :not(.rich)',
   '.qa', '.card', '.event', '.person', '.rsvp-form',
 ].join(', ');

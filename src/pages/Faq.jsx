@@ -7,7 +7,7 @@ export default function Faq() {
   return (
     <section className="center">
       <PageHeader id="faq" fallbackTitle="Q&A" />
-      <div className="qa-list">
+      <div className="qa-list faq-list">
         {faq.map((q, i) => (
           <div key={i} className="qa">
             <h3>{q.question}</h3>

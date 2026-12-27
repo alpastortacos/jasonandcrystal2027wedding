@@ -7,12 +7,14 @@ export default function Travel() {
   return (
     <section className="center">
       <PageHeader id="travel" fallbackTitle="Travel" />
-      {travel.map((t, i) => (
-        <div key={i} className="travel-block">
-          {t.heading && <h2 className="section-title">{t.heading}</h2>}
-          <RichText text={t.body} />
-        </div>
-      ))}
+      <div className="card-grid travel-grid">
+        {travel.map((t, i) => (
+          <div key={i} className="card travel-block">
+            {t.heading && <h2 className="card-title">{t.heading}</h2>}
+            <RichText text={t.body} />
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

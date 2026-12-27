@@ -38,11 +38,11 @@ export default function WhereToStay() {
       {neighborhoods.length > 0 && (
         <>
           <h2 className="section-title">Recommended Neighborhoods</h2>
-          <p className="muted">
+          <p className="muted neighborhoods-intro">
             If you'd like to stay together as a group, have a more independent stay, or turn the trip into a longer
             getaway, explore the best neighborhoods near our venue.
           </p>
-          <div className="card-grid">
+          <div className="card-grid neighborhoods">
             {neighborhoods.map((n, i) => (
               <div key={i} className="card">
                 {n.tag && <div className="eyebrow">{n.tag}</div>}
